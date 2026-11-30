@@ -230,4 +230,5 @@ OrbitLayer::OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader>
 void OrbitLayer::draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
     body->draw(view, projection, light, stk * modelMatrix);
     if(below) below->draw(view, projection, light, stk * modelMatrix );
+    if(below2) below2->draw(view, projection, light, stk * modelMatrix );
 }

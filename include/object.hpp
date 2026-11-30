@@ -95,6 +95,7 @@ class Object : public Entity {
 class OrbitLayer : public Entity {
    public:
     std::shared_ptr<OrbitLayer> below;
+    std::shared_ptr<OrbitLayer> below2;
     std::shared_ptr<Object> body;
 
     OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader> inShader);

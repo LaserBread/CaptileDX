@@ -26,6 +26,7 @@ GLuint renderingProgram;
 std::shared_ptr<OrbitLayer> base;
 PointLight l;
 
+
 std::shared_ptr<PhongShader> phongShader;
 std::shared_ptr<GouraudShader> gouraudShader;
 std::shared_ptr<FlatShader> flatShader;
@@ -50,9 +51,42 @@ void init(GLFWwindow* window) {
     base->body->setShininess(70.0f);
 
     std::shared_ptr<Texture> fish = std::make_shared<Texture>("../models/clownfish.jpg");
-    std::shared_ptr<OrbitLayer> clownfish = std::make_shared<OrbitLayer>("../models/clownfish.obj", phongShader, fish);
-    clownfish->body->setShininess(60.0f);
-    base->below
+    std::shared_ptr<Texture> tutel = std::make_shared<Texture>("../models/turtle.jpg");
+    std::shared_ptr<Texture> shar = std::make_shared<Texture>("../models/tamos.png");
+    std::shared_ptr<Texture> car = std::make_shared<Texture>("../models/Maxwell.png");
+
+    std::shared_ptr<OrbitLayer> turtle = std::make_shared<OrbitLayer>("../models/sea-turtle.obj", phongShader, tutel);
+    turtle->body->setShininess(60.0f);
+    turtle->body->scale(1.0f);
+
+    std::shared_ptr<OrbitLayer> maxwell = std::make_shared<OrbitLayer>("../models/maxwell.obj", phongShader, car);
+    maxwell->body->setShininess(60.0f);
+    maxwell->body->scale(glm::vec3(0.1f, 0.03f, 0.15f));
+
+    std::shared_ptr<OrbitLayer> teapot = std::make_shared<OrbitLayer>("../models/utah_teapot_full.obj", phongShader);
+    teapot->body->setShininess(100.0f);
+    teapot->body->setColor(HEX2GL(0xF62225));
+    teapot->body->scale(0.1);
+
+    std::shared_ptr<OrbitLayer> clownfish1 = std::make_shared<OrbitLayer>("../models/clownfish.obj", phongShader, fish);
+    clownfish1->body->setShininess(60.0f);
+
+    clownfish1->body->translate(glm::vec3(0,-0.5,0));
+    clownfish1->body->scale(15.0f);
+
+    std::shared_ptr<OrbitLayer> tamosball = std::make_shared<OrbitLayer>("../models/sphere.obj", phongShader, shar);
+    tamosball->body->setShininess(60.0f);
+    tamosball->body->scale(.18f);
+
+    tamosball->below = std::move(teapot);
+
+    tamosball->below2 = std::move(turtle);
+    clownfish1->below = std::move(maxwell);
+    base->below = std::move(clownfish1);
+
+    base->below2 = std::move(tamosball);
+
+    l.setAmb(glm::vec3(0.9f, 0.9f, 0.9f));
 }
 /*===========================================================================*/
 
@@ -62,6 +96,24 @@ void display(GLFWwindow* window, double currentTime, Camera* cam) {
     glClearColor(HEX2GLA(0x000000));
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     /*-----------------------------------------------------------------------*/
+    base->below->resetTransform();
+    base->below->translate(glm::vec3(sin(0.25 * currentTime * glm::pi<double>()) * 3.0, cos(0.25 * currentTime * glm::pi<double>()) * 2.0, 0));
+    base->below->rotate(currentTime * 20, glm::vec3(0.0f, 0.0f, 1.0f));
+
+    base->below->below->resetTransform();
+    base->below->below->translate(glm::vec3(cos(0.25 * currentTime * glm::pi<double>()) * 1.0, 0, sin(0.25 * currentTime * glm::pi<double>())));
+    base->below->below->rotate(currentTime * 40, glm::vec3(0.0f, 0.0f, 1.0f));
+
+    base->below2->resetTransform();
+    base->below2->translate(glm::vec3(0, sin(0.25 * currentTime * glm::pi<double>()) * 2, 2.0f));
+    base->below2->scale(sin(0.25 * currentTime * glm::pi<double>()) + 0.5);
+
+    base->below2->below->resetTransform();
+    base->below2->below->translate(glm::vec3(0, 0.0f, sin(0.25 * currentTime * glm::pi<double>()) * 2));
+
+    base->below2->below2->resetTransform();
+    base->below2->below2->translate(glm::vec3(cos(0.25 * currentTime * glm::pi<double>()) * 2, 0.0f, 0));
+
     base->draw(cam->lookAt(), proj, l);
 }
 /*===========================================================================*/
@@ -75,8 +127,8 @@ int main() {
     }
 
     Camera cam = Camera(
-        glm::vec3(-11.1947, 37.4055, -11.5315),
-        glm::vec3(0.218092, -0.872161, 0.437916),
+        glm::vec3(-2.49939, 1.75895, 5.98719),
+        glm::vec3(0.403223, -0.205086, -0.891824),
         glm::vec3(0.0f, 1.0f, 0.0f),
         0.5f);
 

@@ -30,6 +30,7 @@ class Entity {
     // std::string name;
 
    public:
+    bool visible = true;
     glm::mat4 modelMatrix{1.0f};
 
     // Entity(const std::string& name);
