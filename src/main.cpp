@@ -13,10 +13,13 @@
 
 #include "animation.hpp"
 #include "audioengine.hpp"
+#include "backends/imgui_impl_glfw.h"
+#include "backends/imgui_impl_opengl3.h"
 #include "camera.hpp"
 #include "color.h"
 #include "control.hpp"
 #include "entity.hpp"
+#include "imgui.h"
 #include "inits.h"
 #include "object.hpp"
 #include "shader.hpp"
@@ -25,7 +28,8 @@
 GLuint renderingProgram;
 std::shared_ptr<OrbitLayer> base;
 PointLight l;
-
+std::unique_ptr<AudioEngine> audio;
+int fish = 0;
 
 std::shared_ptr<PhongShader> phongShader;
 std::shared_ptr<GouraudShader> gouraudShader;
@@ -71,7 +75,7 @@ void init(GLFWwindow* window) {
     std::shared_ptr<OrbitLayer> clownfish1 = std::make_shared<OrbitLayer>("../models/clownfish.obj", phongShader, fish);
     clownfish1->body->setShininess(60.0f);
 
-    clownfish1->body->translate(glm::vec3(0,-0.5,0));
+    clownfish1->body->translate(glm::vec3(0, -0.5, 0));
     clownfish1->body->scale(15.0f);
 
     std::shared_ptr<OrbitLayer> tamosball = std::make_shared<OrbitLayer>("../models/sphere.obj", phongShader, shar);
@@ -87,9 +91,57 @@ void init(GLFWwindow* window) {
     base->below2 = std::move(tamosball);
 
     l.setAmb(glm::vec3(0.9f, 0.9f, 0.9f));
+
+    audio = std::make_unique<AudioEngine>();
+
+    std::cout << audio->registerEffect("snd_fish", "/home/LaserBread/Music/Soundboard/Fish.mp3", 12) << std::endl;
+
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::StyleColorsDark();
+
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL3_Init("#version 410 core");
 }
 /*===========================================================================*/
+void imguiDisp(GLFWwindow* window) {
 
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+    ImVec2 textSize = ImGui::CalcTextSize("Captile DX");
+    ImGui::Begin(
+        "##buttons",
+        nullptr,
+        ImGuiWindowFlags_NoDecoration |
+            ImGuiWindowFlags_NoBackground |
+            ImGuiWindowFlags_AlwaysAutoResize);
+
+    if (ImGui::Button("fish##fis2")) {
+        audio->playEffect("snd_fish");
+        fish++;
+    }
+
+    if (ImGui::Button("fish##fis1", ImVec2(180.0f, 50.0f))) {
+        audio->playEffect("snd_fish");
+        fish += 3;
+    }
+
+    ImGui::End();
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+
+    ImGui::GetForegroundDrawList()->AddText(
+        nullptr,
+        72.0f,
+        ImVec2(
+            viewport->Pos.x + (viewport->Size.x - textSize.x) * 0.5f,
+            viewport->Pos.y + 12.0f),
+        IM_COL32(255, 255, 255, 255),
+        "Captile DX");
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
 /*======== DISPLAY ==========================================================*/
 void display(GLFWwindow* window, double currentTime, Camera* cam) {
     /*-------- CLEAR SCREEN -------------------------------------------------*/
@@ -163,13 +215,18 @@ int main() {
             if (pickedUpLight) l.setPos(cam.getPos());
             frameDispatch(window, delta);
             display(window, getTime(), &cam);
-            glfwSwapBuffers(window);
         }
+        imguiDisp(window);
+        glfwSwapBuffers(window);
         glfwPollEvents();
     }
     /*-----------------------------------------------------------------------*/
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+
     glfwDestroyWindow(window);
     glfwTerminate();
     return 0;
