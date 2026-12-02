@@ -5,6 +5,8 @@
 #include <fstream>
 #include <glm/glm.hpp>  // Basic include for GLM
 #include <iostream>
+#include "imgui.h"
+#include "ui.hpp"
 #include <string>
 #include "inits.h"
 
@@ -90,3 +92,11 @@ void whenWindowResized(GLFWwindow* window, int width, int height) {
     );
 }
 /*===========================================================================*/
+
+void loadFonts(){
+    ImGuiIO& io = ImGui::GetIO();
+
+    fonts.scoreDisplay = io.Fonts->AddFontFromFileTTF("/usr/share/fonts/abattis-cantarell-fonts/Cantarell-Regular.otf", 24.0f); // TOML: fonts/scoreDisplay
+    fonts.scoreChangeDisplay = io.Fonts->AddFontFromFileTTF("/usr/share/fonts/abattis-cantarell-fonts/Cantarell-Bold.otf", 24.0f); //TOML: fonts/scoreChangeDisplay
+
+}

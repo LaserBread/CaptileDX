@@ -11,21 +11,24 @@
 #include <memory>
 #include <string>
 
+#include "ui.hpp"
 #include "animation.hpp"
 #include "audioengine.hpp"
+#include "backends/imgui_impl_glfw.h"
+#include "backends/imgui_impl_opengl3.h"
 #include "camera.hpp"
 #include "color.h"
 #include "control.hpp"
 #include "entity.hpp"
+#include "imgui.h"
 #include "inits.h"
 #include "object.hpp"
 #include "shader.hpp"
 
 /*======== GLOBALS ==========================================================*/
-GLuint renderingProgram;
-std::shared_ptr<OrbitLayer> base;
-PointLight l;
+std::unique_ptr<AudioEngine> audio;
 
+Score moof;
 
 std::shared_ptr<PhongShader> phongShader;
 std::shared_ptr<GouraudShader> gouraudShader;
@@ -46,75 +49,37 @@ void init(GLFWwindow* window) {
     gouraudShader = std::make_shared<GouraudShader>();
     flatShader = std::make_shared<FlatShader>();
 
-    std::shared_ptr<Texture> rowboat = std::make_shared<Texture>("../models/rowboat.jpg");
-    base = std::make_shared<OrbitLayer>("../models/rowboat.obj", phongShader, rowboat);
-    base->body->setShininess(70.0f);
 
-    std::shared_ptr<Texture> fish = std::make_shared<Texture>("../models/clownfish.jpg");
-    std::shared_ptr<Texture> tutel = std::make_shared<Texture>("../models/turtle.jpg");
-    std::shared_ptr<Texture> shar = std::make_shared<Texture>("../models/tamos.png");
-    std::shared_ptr<Texture> car = std::make_shared<Texture>("../models/Maxwell.png");
+    audio = std::make_unique<AudioEngine>();
 
-    std::shared_ptr<OrbitLayer> turtle = std::make_shared<OrbitLayer>("../models/sea-turtle.obj", phongShader, tutel);
-    turtle->body->setShininess(60.0f);
-    turtle->body->scale(1.0f);
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGui::StyleColorsDark();
 
-    std::shared_ptr<OrbitLayer> maxwell = std::make_shared<OrbitLayer>("../models/maxwell.obj", phongShader, car);
-    maxwell->body->setShininess(60.0f);
-    maxwell->body->scale(glm::vec3(0.1f, 0.03f, 0.15f));
-
-    std::shared_ptr<OrbitLayer> teapot = std::make_shared<OrbitLayer>("../models/utah_teapot_full.obj", phongShader);
-    teapot->body->setShininess(100.0f);
-    teapot->body->setColor(HEX2GL(0xF62225));
-    teapot->body->scale(0.1);
-
-    std::shared_ptr<OrbitLayer> clownfish1 = std::make_shared<OrbitLayer>("../models/clownfish.obj", phongShader, fish);
-    clownfish1->body->setShininess(60.0f);
-
-    clownfish1->body->translate(glm::vec3(0,-0.5,0));
-    clownfish1->body->scale(15.0f);
-
-    std::shared_ptr<OrbitLayer> tamosball = std::make_shared<OrbitLayer>("../models/sphere.obj", phongShader, shar);
-    tamosball->body->setShininess(60.0f);
-    tamosball->body->scale(.18f);
-
-    tamosball->below = std::move(teapot);
-
-    tamosball->below2 = std::move(turtle);
-    clownfish1->below = std::move(maxwell);
-    base->below = std::move(clownfish1);
-
-    base->below2 = std::move(tamosball);
-
-    l.setAmb(glm::vec3(0.9f, 0.9f, 0.9f));
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplOpenGL3_Init("#version 410 core");
+    loadFonts();
 }
 /*===========================================================================*/
+void imguiDisp(GLFWwindow* window) {
 
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+    
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    
+
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+}
 /*======== DISPLAY ==========================================================*/
 void display(GLFWwindow* window, double currentTime, Camera* cam) {
     /*-------- CLEAR SCREEN -------------------------------------------------*/
     glClearColor(HEX2GLA(0x000000));
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     /*-----------------------------------------------------------------------*/
-    base->below->resetTransform();
-    base->below->translate(glm::vec3(sin(0.25 * currentTime * glm::pi<double>()) * 3.0, cos(0.25 * currentTime * glm::pi<double>()) * 2.0, 0));
-    base->below->rotate(currentTime * 20, glm::vec3(0.0f, 0.0f, 1.0f));
-
-    base->below->below->resetTransform();
-    base->below->below->translate(glm::vec3(cos(0.25 * currentTime * glm::pi<double>()) * 1.0, 0, sin(0.25 * currentTime * glm::pi<double>())));
-    base->below->below->rotate(currentTime * 40, glm::vec3(0.0f, 0.0f, 1.0f));
-
-    base->below2->resetTransform();
-    base->below2->translate(glm::vec3(0, sin(0.25 * currentTime * glm::pi<double>()) * 2, 2.0f));
-    base->below2->scale(sin(0.25 * currentTime * glm::pi<double>()) + 0.5);
-
-    base->below2->below->resetTransform();
-    base->below2->below->translate(glm::vec3(0, 0.0f, sin(0.25 * currentTime * glm::pi<double>()) * 2));
-
-    base->below2->below2->resetTransform();
-    base->below2->below2->translate(glm::vec3(cos(0.25 * currentTime * glm::pi<double>()) * 2, 0.0f, 0));
-
-    base->draw(cam->lookAt(), proj, l);
+    
 }
 /*===========================================================================*/
 
@@ -125,12 +90,6 @@ int main() {
         std::cerr << "Failed to initialize GLFW" << std::endl;
         return -1;
     }
-
-    Camera cam = Camera(
-        glm::vec3(-2.49939, 1.75895, 5.98719),
-        glm::vec3(0.403223, -0.205086, -0.891824),
-        glm::vec3(0.0f, 1.0f, 0.0f),
-        0.5f);
 
     /*-------- CREATE GLFW WINDOW -------------------------------------------*/
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -146,7 +105,6 @@ int main() {
 
     glfwMakeContextCurrent(window);
     glfwSetFramebufferSizeCallback(window, whenWindowResized);
-    setCamera(&cam);
     setControls(window);
 
     if (startGlew() != 0) return 1;  // Try to start GLEW
@@ -159,17 +117,17 @@ int main() {
         delta = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        if (!paused) {
-            if (pickedUpLight) l.setPos(cam.getPos());
-            frameDispatch(window, delta);
-            display(window, getTime(), &cam);
-            glfwSwapBuffers(window);
-        }
+        imguiDisp(window);
+        glfwSwapBuffers(window);
         glfwPollEvents();
     }
     /*-----------------------------------------------------------------------*/
 
     /*-------- CLOSE PROGRAM ------------------------------------------------*/
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+
     glfwDestroyWindow(window);
     glfwTerminate();
     return 0;

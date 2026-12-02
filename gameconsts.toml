@@ -1,0 +1,25 @@
+[Game]
+num_blanks = 4 #Functionality unknown
+bomb_char = "⦻"  # The icon used for a bomb.
+max_bombs = 3  # Dictates how many bombs can be on the board at a time.
+bomb_ratio = 16 #How likely a tile is to roll a bomb.
+bomb_score_penalty = 5000 # How many points the player loses for bombs.
+bomb_time_penalty = 3 # How much time the player loses for bombs (s).
+game_time = 60 # Time limit for the game.
+
+[Text]
+title_title = "Captile DX"
+title_button_play = "Play"
+title_button_play_desc = "Start a game of Captile"
+title_button_how = "How to Play"
+title_button_how_desc = "Learn the ins and outs of Captile"
+title_button_scores = "High Scores"
+title_button_scores_desc = "View the High Scores"
+title_button_quit = "Quit"
+title_button_quit_desc = "Exit the game"
+
+how_tutorial_overview = "Captile is a simple game set on a 5x5 board. Numbers will appear and disappear on each tile randomly. Click a tile with a number to capture and score."
+how_tutorial_capture = "Capturing a tile also captures all contiguous numbered tiles on the same row and column as the one you captured. The numbers created by the contiguous row and column captures will be added to your score. Wait for an entire row and column to fill up and go for massive points!"
+how_tutorial_bomb = "But numbers aren't the only thing that will appear on the board… you will have to contend with bombs as well. Capture a bomb, and not only will your capture be worthless, you'll also lose points and time! Be wary when you capture or your game may end abruptly."
+
+
