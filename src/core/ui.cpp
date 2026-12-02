@@ -37,29 +37,36 @@ void Score::update(int newScore, int newScoreChange, double currentTime) {
 }
 
 void Score::draw(double timer) {
-    /*%%SET UP STYLES%%*/
-    ImGui::PushStyleColor(ImGuiCol_Text, scoreChangeDisp.color);
-    ImGui::PushFont(fonts.scoreChangeDisplay);
-    float bottomWidth = ImGui::CalcTextSize(scoreChangeDisp.text.c_str()).x;
-    ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32_WHITE);
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImDrawList* drawList = ImGui::GetForegroundDrawList(viewport);
+
+    const float centerX = viewport->Pos.x + viewport->Size.x * 0.5f;
+    const float topY = viewport->Pos.y + 8.0f;
+
     ImGui::PushFont(fonts.scoreDisplay);
-    float topWidth = ImGui::CalcTextSize(scoreDisp.text.c_str()).x;
-    /*%%%%*/
-
-    float availableWidth = ImGui::GetContentRegionAvail().x;
-
-    float x = ImGui::GetCursorPosX();
-    ImGui::SetCursorPosX(x + (availableWidth - topWidth) * 0.5f);
-    ImGui::TextUnformatted(scoreDisp.text.c_str());
-
+    const float scoreFontSize = ImGui::GetFontSize();
+    const ImVec2 scoreSize = ImGui::CalcTextSize(scoreDisp.text.c_str());
     ImGui::PopFont();
-    ImGui::PopStyleColor();
+
+    drawList->AddText(
+        fonts.scoreDisplay,
+        scoreFontSize,
+        ImVec2(centerX - scoreSize.x * 0.5f, topY),
+        IM_COL32_WHITE,
+        scoreDisp.text.c_str());
 
     if (timer <= displayUntil) {
-        ImGui::SetCursorPosX(x + (availableWidth - bottomWidth) * 0.5f);
-        ImGui::TextUnformatted(scoreChangeDisp.text.c_str());
-    }
+        ImGui::PushFont(fonts.scoreChangeDisplay);
+        const float changeFontSize = ImGui::GetFontSize();
+        const ImVec2 changeSize =
+            ImGui::CalcTextSize(scoreChangeDisp.text.c_str());
+        ImGui::PopFont();
 
-    ImGui::PopFont();
-    ImGui::PopStyleColor();
+        drawList->AddText(
+            fonts.scoreChangeDisplay,
+            changeFontSize,
+            ImVec2(centerX - changeSize.x * 0.5f, topY + scoreSize.y),
+            ImGui::ColorConvertFloat4ToU32(scoreChangeDisp.color),
+            scoreChangeDisp.text.c_str());
+    }
 }
