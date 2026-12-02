@@ -31,14 +31,14 @@ void Score::update(int newScore, int newScoreChange, double currentTime) {
         scoreChangeDisp.text = "+" + with_separators(newScoreChange);
         scoreChangeDisp.color = ImVec4(HEX2GLA(0x00FF00));  // TOML: colors/plusScore
     } else {
-        scoreChangeDisp.text = "-" + with_separators(newScoreChange);
+        scoreChangeDisp.text = with_separators(newScoreChange);
         scoreChangeDisp.color = ImVec4(HEX2GLA(0xFF0000));  // TOML: colors/minusScore
     }
 }
 
 void Score::draw(double timer) {
     ImGuiViewport* viewport = ImGui::GetMainViewport();
-    ImDrawList* drawList = ImGui::GetForegroundDrawList(viewport);
+    ImDrawList* drawList = ImGui::GetForegroundDrawList();
 
     const float centerX = viewport->Pos.x + viewport->Size.x * 0.5f;
     const float topY = viewport->Pos.y + 8.0f;
