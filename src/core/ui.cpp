@@ -10,8 +10,6 @@
 ImFont* scoreDisplay = nullptr;
 ImFont* scoreChangeDisplay = nullptr;
 
-ImGuiIO& io = ImGui::GetIO();
-
 std::string with_separators(long long value) {
     std::ostringstream out;
     out.imbue(std::locale(""));  // Name available on your system
@@ -19,8 +17,14 @@ std::string with_separators(long long value) {
     return out.str();
 }
 
+Score::Score() {
+    scoreDisp.color = ImVec4(1.0f, 1.0f, 1.0f, 1.0f);
+    scoreDisp.text = "0";
+    scoreChangeDisp.text = "";
+}
+
 void Score::update(int newScore, int newScoreChange, double currentTime) {
-    displayUntil = currentTime + 5.0f;
+    displayUntil = currentTime + 3.0f;
 
     scoreDisp.text = with_separators(newScore);
     if (newScoreChange >= 0) {
@@ -32,7 +36,7 @@ void Score::update(int newScore, int newScoreChange, double currentTime) {
     }
 }
 
-void Score::draw() {
+void Score::draw(double timer) {
     /*%%SET UP STYLES%%*/
     ImGui::PushStyleColor(ImGuiCol_Text, scoreChangeDisp.color);
     ImGui::PushFont(fonts.scoreChangeDisplay);
@@ -51,8 +55,10 @@ void Score::draw() {
     ImGui::PopFont();
     ImGui::PopStyleColor();
 
-    ImGui::SetCursorPosX(x + (availableWidth - bottomWidth) * 0.5f);
-    ImGui::TextUnformatted(scoreChangeDisp.text.c_str());
+    if (timer <= displayUntil) {
+        ImGui::SetCursorPosX(x + (availableWidth - bottomWidth) * 0.5f);
+        ImGui::TextUnformatted(scoreChangeDisp.text.c_str());
+    }
 
     ImGui::PopFont();
     ImGui::PopStyleColor();

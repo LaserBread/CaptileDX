@@ -38,9 +38,10 @@ class Score {
     double displayUntil;
 
    public:
+    Score();
     void update(int newScore, int newScoreChange, double currentTime);
 
-    void draw();
+    void draw(double currentTime);
 };
 
 /*class Hud {

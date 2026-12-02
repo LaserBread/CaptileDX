@@ -11,6 +11,7 @@
 #include <memory>
 #include <string>
 
+#include "ui.hpp"
 #include "animation.hpp"
 #include "audioengine.hpp"
 #include "backends/imgui_impl_glfw.h"
@@ -30,6 +31,8 @@ std::shared_ptr<OrbitLayer> base;
 PointLight l;
 std::unique_ptr<AudioEngine> audio;
 int fish = 0;
+
+Score moof;
 
 std::shared_ptr<PhongShader> phongShader;
 std::shared_ptr<GouraudShader> gouraudShader;
@@ -121,16 +124,25 @@ void imguiDisp(GLFWwindow* window) {
     if (ImGui::Button("fish##fis2")) {
         audio->playEffect("snd_fish");
         fish++;
+        moof.update(fish,1,glfwGetTime());
     }
 
     if (ImGui::Button("fish##fis1", ImVec2(180.0f, 50.0f))) {
         audio->playEffect("snd_fish");
         fish += 3;
+        moof.update(fish,3,glfwGetTime());
+    }
+
+    if (ImGui::Button("anti-fish##antifis", ImVec2(180.0f, 50.0f))) {
+        audio->playEffect("snd_fish");
+        fish--;
+        moof.update(fish,-1,glfwGetTime());
     }
 
     ImGui::End();
     ImGuiViewport* viewport = ImGui::GetMainViewport();
-
+    
+    moof.draw(glfwGetTime());
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
