@@ -45,6 +45,7 @@ int startGlew();  // Starts GLEW and reports the results.
 std::string loadShaderSource(const char* filePath);
 GLuint buildShaderProgram(const char* vertPath, const char* fragPath);
 void whenWindowResized(GLFWwindow* window, int width, int height);
+void loadFonts();
 /*===========================================================================*/
 
 #endif

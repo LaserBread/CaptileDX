@@ -9,18 +9,17 @@
 #include "imgui.h"
 /*%%%%%%*/
 
-struct Text {
-    std::string value;
-    ImVec2 position;
-    float size;
-    ImVec4 color;
-};
 
-struct EnvelopeTime {
-    float attack;
-    float sustain;
-    float decay;
-    float release;
+
+struct {
+   ImFont* scoreDisplay;
+   ImFont* scoreChangeDisplay;
+} fonts;
+
+struct Text {
+    std::string text;
+    ImVec2 position;
+    ImVec4 color;
 };
 
 struct Button {
@@ -36,19 +35,15 @@ class Score {
    private:
     Text scoreDisp;  // The player's current score.
     Text scoreChangeDisp;
-    std::string formattedScore;        // Caches the formatted score
-    std::string formattedScoreChange;  // Caches the formatted score change
     double displayUntil;
-    const double attackRate;
-    const double
 
-        void
-        update(int newScore, int newScoreChange, double currentTime);
+   public:
+    void update(int newScore, int newScoreChange, double currentTime);
 
     void draw();
 };
 
-class Hud {
+/*class Hud {
    public:
     void addButton(
         std::string id,
@@ -117,4 +112,4 @@ class Hud {
 
     std::vector<Button> buttons;
     std::vector<Text> texts;
-};
+};*/

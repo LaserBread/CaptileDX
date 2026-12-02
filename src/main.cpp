@@ -102,6 +102,7 @@ void init(GLFWwindow* window) {
 
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 410 core");
+    loadFonts();
 }
 /*===========================================================================*/
 void imguiDisp(GLFWwindow* window) {
@@ -130,14 +131,6 @@ void imguiDisp(GLFWwindow* window) {
     ImGui::End();
     ImGuiViewport* viewport = ImGui::GetMainViewport();
 
-    ImGui::GetForegroundDrawList()->AddText(
-        nullptr,
-        72.0f,
-        ImVec2(
-            viewport->Pos.x + (viewport->Size.x - textSize.x) * 0.5f,
-            viewport->Pos.y + 12.0f),
-        IM_COL32(255, 255, 255, 255),
-        "Captile DX");
 
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
