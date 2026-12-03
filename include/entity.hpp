@@ -21,13 +21,22 @@
 #include <vector>
 
 #include "light.hpp"
+#include "entity_handle.hpp"
 /*===========================================================================*/
+
+class Scene;
 
 /*======= ENTITY =====================================================*/
 // The base class for all objects in game.
 class Entity {
-   private:
-    // std::string name;
+    friend class Scene;
+
+    EntityHandle _handle;
+
+   protected:
+    EntityHandle _parent;
+    std::vector<EntityHandle> _children;
+    virtual void onCreate(Scene&) {};
 
    public:
     bool visible = true;
