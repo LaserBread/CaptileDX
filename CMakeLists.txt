@@ -125,6 +125,7 @@ add_executable(${CAPTILE_EXECUTABLE_TARGET}
     src/engine/core/control.cpp
     src/engine/render/camera.cpp
     src/engine/render/shading/shader.cpp
+    src/engine/render/shader_registry.cpp
     src/engine/render/shading/litshader.cpp
     src/engine/object/object.cpp
     src/engine/render/light.cpp
