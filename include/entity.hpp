@@ -109,9 +109,22 @@ class SceneProxy {
     friend class Scene;
 
    private:
-    Scene* _scene;
+    Scene* _scene = nullptr;
+    EntityHandle _owner;
 
    public:
+    // Create a root Entity in this Scene.
+    template <class T, class... Args>
+    EntityHandle create(Args&&... args) {
+        return _scene->create<T>(std::forward<Args>(args)...);
+    }
+
+    // Create an Entity with the owning Entity as its parent.
+    template <class T, class... Args>
+    EntityHandle createParent(Args&&... args) {
+        return _scene->createChild<T>(_owner, std::forward<Args>(args)...);
+    }
+
     // Attempts to retrieve an Entity from this Scene by its EntityHandle.
     // @param handle The EntityHandle refering to the target Entity.
     // @returns A pointer to the entity if such an entity exists, or nullptr if
@@ -127,14 +140,14 @@ class SceneProxy {
     // Attempts to retrieve an Entity from this Scene by its EntityHandle,
     // asserting that such an Entity exists. Useful for debugging.
     // @param handle The EntityHandle refering to the target Entity.
-    // @returns A pointer to the entity if such an entity exists.
+    // @returns a pointer to the entity if such an entity exists.
     // @throws `bad_handle` if the handle doesn't refer to an entity in this
     // scene.
     Entity* assert_get(EntityHandle handle) { return _scene->assert_get(handle); };
     // Attempts to retrieve an Entity from this Scene by its EntityHandle,
     // asserting that such an Entity exists. Useful for debugging.
     // @param handle The EntityHandle refering to the target Entity.
-    // @returns A pointer to the entity if such an entity exists.
+    // @returns a pointer to the entity if such an entity exists.
     // @throws `bad_handle` if the handle doesn't refer to an entity in this
     // scene.
     const Entity* assert_get(EntityHandle handle) const { return _scene->assert_get(handle); };
