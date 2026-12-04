@@ -29,10 +29,6 @@
 std::unique_ptr<AudioEngine> audio;
 
 Score moof;
-
-std::shared_ptr<PhongShader> phongShader;
-std::shared_ptr<GouraudShader> gouraudShader;
-std::shared_ptr<FlatShader> flatShader;
 /*===========================================================================*/
 
 /*======== INITIALIZE OPENGL ================================================*/
@@ -45,9 +41,7 @@ void init(GLFWwindow* window) {
     );
     glEnable(GL_DEPTH_TEST);
     glDepthFunc(GL_LEQUAL);
-    phongShader = std::make_shared<PhongShader>();
-    gouraudShader = std::make_shared<GouraudShader>();
-    flatShader = std::make_shared<FlatShader>();
+    shaderRegistry.loadShaders();
 
 
     audio = std::make_unique<AudioEngine>();
