@@ -4,6 +4,14 @@ project(CaptileDX LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(FetchContent)
+
+FetchContent_Declare(console_color
+    GIT_REPOSITORY https://github.com/Patrix9999/console-color.git
+    GIT_TAG a9a747c192551b452e7337eab854cd81d3567484
+)
+FetchContent_MakeAvailable(console_color)
+
 option(CAPTILE_FETCH_WINDOWS_DEPS "Fetch Windows-targeted dependencies when building for Windows" ON)
 
 set(CAPTILE_FETCHING_WINDOWS FALSE)
@@ -12,8 +20,6 @@ if(WIN32 AND CAPTILE_FETCH_WINDOWS_DEPS)
 endif()
 
 if(CAPTILE_FETCHING_WINDOWS)
-    include(FetchContent)
-
     # Source dependencies are built by the active toolchain (e.g., MinGW64),
     # producing Windows binaries even when cross-compiling from Linux.
     set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -52,12 +58,8 @@ if(CAPTILE_FETCHING_WINDOWS)
         GIT_TAG v1.91.8
         GIT_SHALLOW TRUE
     )
-    FetchContent_Declare(console_color
-        GIT_REPOSITORY https://github.com/Patrix9999/console-color.git
-        GIT_TAG a9a747c192551b452e7337eab854cd81d3567484
-    )
 
-    FetchContent_MakeAvailable(glfw glew glm soil2 imgui console_color)
+    FetchContent_MakeAvailable(glfw glew glm soil2 imgui)
 
     if(NOT TARGET GLEW::GLEW)
         if(TARGET libglew_static)
@@ -152,6 +154,7 @@ target_include_directories(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/tinyobjloader"
     "${SOIL2_INCLUDE_DIR}"
+    "${console_color_SOURCE_DIR}"
 )
 
 if(NOT CAPTILE_FETCHING_WINDOWS)
@@ -168,12 +171,8 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     soil2
     imgui
     miniaudio
+    "console-color"
 )
-
-if(CAPTILE_FETCHING_WINDOWS)
-    # console-color is header-only; link its interface target to expose its include path.
-    target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE "console-color")
-endif()
 
 if(TARGET glm::glm)
     target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE glm::glm)
