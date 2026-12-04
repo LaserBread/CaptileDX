@@ -42,17 +42,21 @@ class Scene {
         std::uint32_t generation = 1;
     };
     /*%%%%*/
+
     /*-------- MEMBER VARIABLES ---------------------------------------------*/
+   private:
     std::vector<Slot> _slots;
     std::vector<std::uint32_t> _freeSlots;
     std::vector<EntityHandle> _roots;
 
     std::queue<EntityHandle> _destroyRequests;
+
+   protected:
     std::shared_ptr<AudioEngine> _audioEngine;
     HUD* hud = nullptr;
 
     bool shouldUnload = false;  // Set to true when the scene should unload.
-                                /*-----------------------------------------------------------------------*/
+    /*-----------------------------------------------------------------------*/
 
     /*-------- MEMBER FUNCTION PROTOTYPES -----------------------------------*/
    private:
@@ -101,8 +105,8 @@ class Scene {
 
 // A scene proxy allows a Scene to control what members its Entities can access
 class SceneProxy {
-
     friend class Scene;
+
    private:
     Scene* _scene;
 
@@ -167,6 +171,7 @@ class Entity {
 
     virtual void setPosition(const glm::vec3& pos);
     virtual void translate(const glm::vec3& delta);
+    virtual void moveAlong(const glm::vec3& direction, const float distance);
     virtual void rotate(float degrees, const glm::vec3& axis);
     virtual void scale(const glm::vec3& s);
     virtual void scale(const float s);  // Uniform scale

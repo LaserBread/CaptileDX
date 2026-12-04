@@ -22,10 +22,24 @@
 
 /*===========================================================================*/
 
+/// @brief Move this Entity to an absolute position.
+/// @note If this Entity has a parent, its displayed position will be
+/// determined as an offset of its parent's position.
+/// @param pos The absolute position to move to.
 void Entity::setPosition(const glm::vec3& pos) {
     modelMatrix[3] = glm::vec4(pos, 1.0f);
 }
 
+/// @brief Move this Entity a specified distance in a certian direction.
+/// @param direction The direction to move along. Will automatically be
+/// normalized
+/// @param distance The distance to move along the vector defined in direction
+void Entity::moveAlong(const glm::vec3& direction, const float distance){
+    translate(glm::normalize(direction) * distance);
+}
+
+/// @brief Move 
+/// @param delta 
 void Entity::translate(const glm::vec3& delta) {
     modelMatrix = glm::translate(modelMatrix, delta);
 }
