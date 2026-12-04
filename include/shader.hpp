@@ -14,6 +14,7 @@
 #include <GL/glew.h>
 
 #include <glm/glm.hpp>  // Basic include for GLM
+#include <memory>
 /*===========================================================================*/
 
 /*%%%LOCATIONS%%%*/
@@ -157,5 +158,15 @@ class PhongShader : public LitShader {
     PhongShader& operator=(const PhongShader&) = delete;
     /*%%%%*/
 };
+
+struct ShaderRegistry {
+    std::unique_ptr<Shader> phongShader;
+    std::unique_ptr<Shader> flatShader;
+    std::unique_ptr<Shader> gouraudShader;
+
+    void loadShaders();
+};
+
+extern ShaderRegistry shaderRegistry;
 
 #endif
