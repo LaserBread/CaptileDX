@@ -64,17 +64,17 @@ class Object : public Entity {
     GLuint vboNormal = 0;    // Points to the Normal VBO for this object
     GLuint vboTexCoord = 0;  // Points to the Texture Coordinate VBO for this object
 
-    std::shared_ptr<Shader> shader;
+    const LitShader* shader = nullptr;
 
     GLuint textureID = 0;
     std::shared_ptr<Texture> tex;
     glm::vec3 color{1.0f, 1.0f, 1.0f};
 
-    Object(const std::string& objPath, const std::shared_ptr<Shader> inShader);
+    Object(const std::string& objPath, const LitShader* inShader);
     Object(const std::string& objPath,
-           std::shared_ptr<Shader> inShader, const std::string& tex_path);
+           const LitShader* inShader, const std::string& tex_path);
     Object(const std::string& objPath,
-           std::shared_ptr<Shader> inShader, const std::shared_ptr<Texture> in_tex);
+           const LitShader* inShader, const std::shared_ptr<Texture> in_tex);
     virtual ~Object();
 
     void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;
