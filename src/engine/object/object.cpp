@@ -93,7 +93,7 @@ void Object::draw(double currentTime, const glm::mat4& view, const glm::mat4& pr
 
     shader->use(projection, view);
 
-    shader->sendM(stk * modelMatrix);
+    shader->sendM(stk * modelMatrix * getInitialTransform());
 
     glm::mat3 n = glm::mat3(glm::transpose(glm::inverse(view * modelMatrix)));
     lShader->sendN(n);

@@ -99,7 +99,7 @@ void eventDispatch(
 /*======== MOUSE CALLBACK ===================================================*/
 // Occurs when the mouse is called.
 void mouse_callback(GLFWwindow* window, double xposIn, double yposIn) {
-    if (!mouseLookEnabled) {
+    if (!mouseLookEnabled || !cam) {
         return;
     }
 

@@ -163,14 +163,14 @@ class Entity {
     virtual void onCreate(Scene&) {};
 
    private:
-    // Absolute TRS state is kept separately from the legacy incremental matrix
-    // operations below. The entity origin is its pivot; place mesh geometry
-    // around its center to make that origin the visual center.
-    glm::vec3 _absolutePosition{0.0f};
-    glm::quat _absoluteOrientation{1.0f, 0.0f, 0.0f, 0.0f};
-    glm::vec3 _absoluteScale{1.0f};
+    glm::vec3 _absPos{0.0f};
+    // I will not pretend I know how the hell this works. In fact, my code will
+    // do its best to not interact with this eldritch abomination of
+    // mathematics we signed our souls away in order to solve gimball lock.
+    glm::quat _absRot{1.0f, 0.0f, 0.0f, 0.0f};
+    glm::vec3 _absScale{1.0f};
 
-    void _applyAbsoluteTransform();
+    void _applyAbsTransform();
 
    public:
     bool visible = true;
@@ -182,13 +182,17 @@ class Entity {
 
     // Absolute setters rebuild modelMatrix as translate * rotate * scale,
     // making the entity's origin the pivot for rotation and scaling.
-    virtual void setAbsolutePosition(const glm::vec3& position);
-    virtual void setAbsoluteOrientation(const glm::quat& orientation);
-    virtual void setAbsoluteScale(const glm::vec3& scale);
+    virtual void setPos(const glm::vec3& position);
+    virtual void translate(const glm::vec3& delta);
+    virtual void moveAlong(const glm::vec3& direction, const float distance);
+    virtual void rotate(const glm::quat& orientation);
+    virtual void rotate(float degrees, const glm::vec3& axis);
+    virtual void scale(const glm::vec3& scale);
+    virtual void scale(const float scale);
 
-    const glm::vec3& getAbsolutePosition() const { return _absolutePosition; }
-    const glm::quat& getAbsoluteOrientation() const { return _absoluteOrientation; }
-    const glm::vec3& getAbsoluteScale() const { return _absoluteScale; }
+    const glm::vec3& getAbsPos() const { return _absPos; }
+    const glm::quat& getAbsRot() const { return _absRot; }
+    const glm::vec3& getAbsScale() const { return _absScale; }
 
     // Returns a matrix composed from the stored absolute position, orientation,
     // and scale. The matrix uses the entity origin as its pivot.
@@ -196,12 +200,12 @@ class Entity {
 
     // Legacy incremental operations: these continue to mutate modelMatrix
     // directly and do not modify the stored absolute TRS values.
-    virtual void setPosition(const glm::vec3& pos);
-    virtual void translate(const glm::vec3& delta);
-    virtual void moveAlong(const glm::vec3& direction, const float distance);
-    virtual void rotate(float degrees, const glm::vec3& axis);
-    virtual void scale(const glm::vec3& s);
-    virtual void scale(const float s);  // Uniform scale
+    virtual void matPosition(const glm::vec3& pos);
+    virtual void matTranslate(const glm::vec3& delta);
+    virtual void matMoveAlong(const glm::vec3& direction, const float distance);
+    virtual void matRotate(float degrees, const glm::vec3& axis);
+    virtual void matScale(const glm::vec3& s);
+    virtual void matScale(const float s);  // Uniform scale
     virtual void resetTransform();
 
     virtual void logic(double currentTime, double frameDelta) = 0;
