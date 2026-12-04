@@ -120,24 +120,24 @@ endif()
 
 add_executable(${CAPTILE_EXECUTABLE_TARGET}
     src/main.cpp
-    src/core/inits.cpp
-    src/object/animation.cpp
-    src/core/control.cpp
-    src/render/camera.cpp
-    src/render/shading/shader.cpp
-    src/render/shading/litshader.cpp
-    src/object/object.cpp
-    src/render/light.cpp
-    src/render/texture.cpp
-    src/render/shading/phong.cpp
-    src/render/shading/flat.cpp
-    src/render/shading/gouraud.cpp
-    src/core/audio/audioengine.cpp
-    src/core/audio/soundeffect.cpp
-    src/core/audio/soundresource.cpp
-    src/object/entity.cpp
-    src/core/ui.cpp
-    src/core/mode.cpp
+    src/engine/core/inits.cpp
+    src/engine/object/animation.cpp
+    src/engine/core/control.cpp
+    src/engine/render/camera.cpp
+    src/engine/render/shading/shader.cpp
+    src/engine/render/shading/litshader.cpp
+    src/engine/object/object.cpp
+    src/engine/render/light.cpp
+    src/engine/render/texture.cpp
+    src/engine/render/shading/phong.cpp
+    src/engine/render/shading/flat.cpp
+    src/engine/render/shading/gouraud.cpp
+    src/engine/core/audio/audioengine.cpp
+    src/engine/core/audio/soundeffect.cpp
+    src/engine/core/audio/soundresource.cpp
+    src/engine/object/entity.cpp
+    src/engine/core/ui.cpp
+    src/engine/object/scene.cpp
 )
 set_target_properties(${CAPTILE_EXECUTABLE_TARGET} PROPERTIES
     OUTPUT_NAME "captile_dx"
