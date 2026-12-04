@@ -22,8 +22,8 @@ Scene::~Scene() {
     /*%%%%*/
     
     // WHY AREN'T ALL OF THE SLOTS GONE?
-    assert(std::none_of(_slots.begin(),_slots.end(), [](Slot s){
-        return s.entity.get();
+    assert(std::none_of(_slots.begin(),_slots.end(), [](const Slot& slot) {
+        return static_cast<bool>(slot.entity);
     }));
 
     /*%%DESTROY THE HUD%%*/
@@ -197,7 +197,7 @@ void Scene::_destroy(EntityHandle handle){
         assert(childListing != parentList->end());
         
         // Remove from the roots list.
-        _roots.erase(childListing);
+        parentList->erase(childListing);
     }
     /*%%%%*/
 
@@ -209,4 +209,17 @@ void Scene::_destroy(EntityHandle handle){
     _slots.at(handle.slot).generation++;
     _freeSlots.push_back(handle.slot);
     /*%%%%*/
+}
+
+
+void Scene::flushDestroyRequests() {
+    while (!_destroyRequests.empty()) {
+        const EntityHandle handle = _destroyRequests.front();
+        _destroyRequests.pop();
+
+        // The same entity can be queued more than once (for example, through
+        // both an explicit request and a parent's recursive request).
+        if (get(handle))
+            _destroy(handle);
+    }
 }

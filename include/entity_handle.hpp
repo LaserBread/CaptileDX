@@ -27,5 +27,13 @@ struct EntityHandle {
     explicit operator bool() const {
         return slot != invalidSlot;
     }
+
+    friend bool operator==(const EntityHandle& lhs, const EntityHandle& rhs) {
+        return lhs.slot == rhs.slot && lhs.generation == rhs.generation;
+    }
+
+    friend bool operator!=(const EntityHandle& lhs, const EntityHandle& rhs) {
+        return !(lhs == rhs);
+    }
 };
 
