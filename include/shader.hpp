@@ -52,16 +52,16 @@ class Shader {
     /*-------- MEMBER FUNCTION PROTOTYPES -----------------------------------*/
     ~Shader();
 
-    GLint mLoc();
-    GLint pLoc();
-    GLint vLoc();
-    GLuint progLoc();
+    GLint mLoc() const;
+    GLint pLoc() const;
+    GLint vLoc() const;
+    GLuint progLoc() const;
 
-    void sendM(const glm::mat4&);
-    void sendV(const glm::mat4&);
-    void sendP(const glm::mat4&);
+    void sendM(const glm::mat4&) const;
+    void sendV(const glm::mat4&) const;
+    void sendP(const glm::mat4&) const;
 
-    virtual void use(const glm::mat4& proj, const glm::mat4& v) = 0;
+    virtual void use(const glm::mat4& proj, const glm::mat4& v) const = 0;
 
     // Disable copy constructor/assignment to prevent double-freeing GPU handles
     Shader(const Shader&) = delete;
@@ -75,7 +75,7 @@ class SolidShader : public Shader {
    public:
     SolidShader();
 
-    void use(const glm::mat4& proj, const glm::mat4& v) override;
+    void use(const glm::mat4& proj, const glm::mat4& v) const override;
 
     SolidShader(const SolidShader&) = delete;
     SolidShader& operator=(const SolidShader&) = delete;
@@ -102,15 +102,15 @@ class LitShader : public Shader {
     /*%%MEMBER FUNCTIONS%%*/
     LitShader(const char* vertPath, const char* fragPath);
 
-    virtual void use(const glm::mat4& proj, const glm::mat4& v) = 0;
+    void use(const glm::mat4& proj, const glm::mat4& v) const override = 0;
 
-    void sendTex(GLuint texID);
-    void sendCol(const glm::vec3&);
-    void sendN(const glm::mat3&);
-    void sendLight(const PointLight& l, const glm::mat4& v);
-    void sendLight(const glm::vec3& pos, const glm::vec3& amb, const glm::vec3& diff, const glm::vec3& spec, const glm::mat4& view);
+    void sendTex(GLuint texID) const;
+    void sendCol(const glm::vec3&) const;
+    void sendN(const glm::mat3&) const;
+    void sendLight(const PointLight& l, const glm::mat4& v) const;
+    void sendLight(const glm::vec3& pos, const glm::vec3& amb, const glm::vec3& diff, const glm::vec3& spec, const glm::mat4& view) const;
 
-    void sendShine(const float);
+    void sendShine(const float) const;
     /*%%%%*/
 
     /*%%DISABLE COPY AND ASSIGNMENT CONSTRUCTORS%%*/
@@ -124,7 +124,7 @@ class FlatShader : public LitShader {
    public:
     /*%%MEMBER FUNCTIONS%%*/
     FlatShader();
-    void use(const glm::mat4& proj, const glm::mat4& v) override;
+    void use(const glm::mat4& proj, const glm::mat4& v) const override;
     /*%%%%*/
 
     /*%%DISABLE COPY AND ASSIGNMENT CONSTRUCTORS%%*/
@@ -137,7 +137,7 @@ class GouraudShader : public LitShader {
    public:
     /*%%MEMBER FUNCTIONS%%*/
     GouraudShader();
-    void use(const glm::mat4& proj, const glm::mat4& v) override;
+    void use(const glm::mat4& proj, const glm::mat4& v) const override;
     /*%%%%*/
 
     /*%%DISABLE COPY AND ASSIGNMENT CONSTRUCTORS%%*/
@@ -150,7 +150,7 @@ class PhongShader : public LitShader {
    public:
     /*%%MEMBER FUNCTIONS%%*/
     PhongShader();
-    void use(const glm::mat4& proj, const glm::mat4& v) override;
+    void use(const glm::mat4& proj, const glm::mat4& v) const override;
     /*%%%%*/
 
     /*%%DISABLE COPY AND ASSIGNMENT CONSTRUCTORS%%*/
