@@ -8,9 +8,15 @@
 
 #include <iostream>
 #include <algorithm>
+#include <utility>
 
 #include "ui.hpp"
 /*===========================================================================*/
+
+/*%%%SCENE: CONSTRUCTOR%%%*/
+Scene::Scene(std::shared_ptr<AudioEngine> audioEngine)
+    : _audioEngine(std::move(audioEngine)) {}
+/*%%%%%%*/
 
 /*%%%SCENE: DESTRUCTOR%%%*/
 Scene::~Scene() {
