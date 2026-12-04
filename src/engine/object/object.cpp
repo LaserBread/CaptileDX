@@ -48,8 +48,8 @@ Object::~Object() {
     }
 }
 
-Object::Object(const std::string& objPath,
-               const LitShader* inShader) : Entity::Entity() {
+Object::Object(const std::string& name, const std::string& objPath,
+               const LitShader* inShader) : Entity::Entity(name) {
     shader = inShader;
 
     loadOBJ(objPath);
@@ -58,8 +58,8 @@ Object::Object(const std::string& objPath,
     tex = nullptr;
 }
 
-Object::Object(const std::string& objPath,
-               const LitShader* inShader, const std::shared_ptr<Texture> in_tex) : Entity::Entity(){
+Object::Object(const std::string& name, const std::string& objPath,
+               const LitShader* inShader, const std::shared_ptr<Texture> in_tex) : Entity::Entity(name){
     shader = inShader;
 
     loadOBJ(objPath);
@@ -68,8 +68,8 @@ Object::Object(const std::string& objPath,
     tex = std::move(in_tex);
 }
 
-Object::Object(const std::string& objPath,
-               const LitShader* inShader, const std::string& tex_path) : Entity::Entity() {
+Object::Object(const std::string& name, const std::string& objPath,
+               const LitShader* inShader, const std::string& tex_path) : Entity::Entity(name) {
     shader = inShader;
 
     loadOBJ(objPath);

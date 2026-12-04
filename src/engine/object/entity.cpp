@@ -130,5 +130,5 @@ void Entity::_do_logic(double currentTime, double frameDelta) {
     for (EntityHandle child : _children) {
         scene.assert_get(child)->_do_logic(currentTime, frameDelta);
     }
-    logic(currentTime,frameDelta);
+    logic(currentTime, frameDelta);
 }

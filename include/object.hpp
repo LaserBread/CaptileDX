@@ -50,7 +50,6 @@ class Object : public Entity {
     std::vector<float> vertices;
     std::vector<float> normals;
     std::vector<float> texCoords;
-    
 
    public:
     int numVertices = 0;
@@ -71,11 +70,16 @@ class Object : public Entity {
     std::shared_ptr<Texture> tex;
     glm::vec3 color{1.0f, 1.0f, 1.0f};
 
-    Object(const std::string& objPath, const LitShader* inShader);
+    explicit Object(const std::string& name, const std::string& objPath, const LitShader* in_shader);
+    explicit Object(const std::string& name, const std::string& objPath,
+                    const LitShader* in_shader, const std::string& tex_path);
+    explicit Object(const std::string& name, const std::string& objPath,
+                    const LitShader* in_shader, const std::shared_ptr<Texture> in_tex);
+
+    Object(const std::string& objPath, const LitShader* in_shader) : Object("unnamed Object", objPath, in_shader) {};
+    Object(const std::string& objPath,const LitShader* in_shader, const std::string& tex_path): Object("unnamed Object", objPath, in_shader, tex_path) {};
     Object(const std::string& objPath,
-           const LitShader* inShader, const std::string& tex_path);
-    Object(const std::string& objPath,
-           const LitShader* inShader, const std::shared_ptr<Texture> in_tex);
+           const LitShader* in_shader, const std::shared_ptr<Texture> in_tex) : Object("unnamed Object", objPath, in_shader, in_tex) {};
     virtual ~Object();
 
     void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;

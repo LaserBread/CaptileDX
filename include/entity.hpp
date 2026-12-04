@@ -36,6 +36,7 @@ class AudioEngine;
 // manages.
 class Scene {
     friend class SceneProxy;
+    const std::string name;
 
     /*%%SCENE SLOT%%*/
     struct Slot {
@@ -51,6 +52,7 @@ class Scene {
     std::vector<EntityHandle> _roots;
 
     std::queue<EntityHandle> _destroyRequests;
+    uint32_t _size = 0;
 
    protected:
     std::shared_ptr<AudioEngine> _audioEngine;
@@ -63,7 +65,10 @@ class Scene {
    private:
     void _destroy(EntityHandle handle);
 
+    protected:
+    explicit Scene(const std::string& name, std::shared_ptr<AudioEngine> audioEngine);
    public:
+    uint32_t size() {return _size; };
     explicit Scene(std::shared_ptr<AudioEngine> audioEngine);
     ~Scene();
     EntityHandle add(std::unique_ptr<Entity> entity,
@@ -184,11 +189,13 @@ class Entity {
     void _applyAbsTransform();
 
    public:
+    const std::string name;
+
     bool visible = true;
     glm::mat4 modelMatrix{1.0f};
 
-    // Entity(const std::string& name);
-    Entity() = default;
+    Entity(const std::string& name) : name(name){};
+    Entity(): name("Entity") {};
     ~Entity();
 
     // Absolute setters rebuild modelMatrix as translate * rotate * scale,

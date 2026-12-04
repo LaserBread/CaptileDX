@@ -172,7 +172,7 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     soil2
     imgui
     miniaudio
-    console_color
+    console-color
 )
 
 if(TARGET glm::glm)

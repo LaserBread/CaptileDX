@@ -4,31 +4,37 @@
  */
 
 /*======== HEADERS ==========================================================*/
-#include "entity.hpp"
-
-#include <iostream>
 #include <algorithm>
+#include <iostream>
 #include <utility>
 
+#include "log.h"
+#include "entity_handle.hpp"
+#include "entity.hpp"
 #include "ui.hpp"
 /*===========================================================================*/
 
+/*%%%SCENE: NAMED CONSTRUCTOR%%%*/
+Scene::Scene(const std::string& inname, std::shared_ptr<AudioEngine> audioEngine)
+    : _audioEngine(std::move(audioEngine)), name(inname) {}
+/*%%%%%%*/
+
 /*%%%SCENE: CONSTRUCTOR%%%*/
 Scene::Scene(std::shared_ptr<AudioEngine> audioEngine)
-    : _audioEngine(std::move(audioEngine)) {}
+    : _audioEngine(std::move(audioEngine)), name("Entity") {}
 /*%%%%%%*/
 
 /*%%%SCENE: DESTRUCTOR%%%*/
 Scene::~Scene() {
     /*%%DESTROY ALL ENTITIES%%*/
-    for(EntityHandle ent : _roots){
+    for (EntityHandle ent : _roots) {
         requestDestroy(ent);
     }
     flushDestroyRequests();
     /*%%%%*/
-    
+
     // WHY AREN'T ALL OF THE SLOTS GONE?
-    assert(std::none_of(_slots.begin(),_slots.end(), [](const Slot& slot) {
+    assert(std::none_of(_slots.begin(), _slots.end(), [](const Slot& slot) {
         return static_cast<bool>(slot.entity);
     }));
 
@@ -49,7 +55,7 @@ EntityHandle Scene::add(std::unique_ptr<Entity> entity,
 
     if (parent && !get(parent))
         throw bad_handle("Parent handle is not valid");
-    
+
     entity->scene._scene = this;
     std::uint32_t index;
 
@@ -68,13 +74,17 @@ EntityHandle Scene::add(std::unique_ptr<Entity> entity,
     slot.entity->_handle = handle;
     slot.entity->_parent = parent;
 
-    if (parent)
+    if (parent) {
         get(parent)->_children.push_back(handle);
-    else
+        Log::entityCreated(handle, parent, this);
+    } else{
         _roots.push_back(handle);
+        Log::entityCreated(handle, this);
+    }
 
     // Re-fetch by handle: onCreate may create more entities and grow slots_.
     get(handle)->onCreate(*this);
+    _size++;
     return handle;
 }
 /*%%%%%%*/
@@ -173,11 +183,12 @@ const Entity* Scene::assert_get(EntityHandle handle) const {
 // Request an Entity belonging to this scene to be destroyed. Destruction is
 // deferred until `Scene::flushDestroyRequests()` is run. Non-existent handles
 // and repeated requests for the same Entity will be ignored.
-void Scene::requestDestroy(EntityHandle handle){
-    Entity* target = get(handle); 
-    if(target){
+void Scene::requestDestroy(EntityHandle handle) {
+    Log::entityDestroyQueued(handle, this);
+    Entity* target = get(handle);
+    if (target) {
         // Request deletion of all children first.
-        for(EntityHandle child : target->_children) 
+        for (EntityHandle child : target->_children)
             requestDestroy(child);
 
         _destroyRequests.push(handle);
@@ -185,30 +196,35 @@ void Scene::requestDestroy(EntityHandle handle){
 }
 /*%%%%%%*/
 
-void Scene::_destroy(EntityHandle handle){
+void Scene::_destroy(EntityHandle handle) {
     Entity* target = assert_get(handle);
-    /*%%DEREGISTER FROM PARENT%%*/ 
-    if(!target->_parent){
+    const std::string name = target->name;
+    /*%%DEREGISTER FROM PARENT%%*/
+    if (!target->_parent) {
         // Target doesn't have a parent. Find its entry in _roots
-        auto rootListing = std::find(_roots.begin(),_roots.end(), handle);
+        auto rootListing = std::find(_roots.begin(), _roots.end(), handle);
         assert(rootListing != _roots.end());
-        
+
         // Remove from the roots list.
         _roots.erase(rootListing);
     } else {
         // Target has a parent. Unregister its child.
         std::vector<EntityHandle>* parentList = &assert_get(target->_parent)->_children;
-        
-        auto childListing = std::find(parentList->begin(),parentList->end(), handle);
+
+        auto childListing = std::find(parentList->begin(), parentList->end(), handle);
         assert(childListing != parentList->end());
-        
+
         // Remove from the roots list.
         parentList->erase(childListing);
+
+        Log::entityDeparented(name,assert_get(target->_parent)->name);
     }
     /*%%%%*/
 
     /*%%DELETE ENTITY%%*/
+    Log::entityDestroyed(handle,this);
     _slots.at(handle.slot).entity.reset();
+    _size--;
     /*%%%%*/
 
     /*%%CLEANUP SLOT%%*/
@@ -216,7 +232,6 @@ void Scene::_destroy(EntityHandle handle){
     _freeSlots.push_back(handle.slot);
     /*%%%%*/
 }
-
 
 void Scene::flushDestroyRequests() {
     while (!_destroyRequests.empty()) {
@@ -230,15 +245,15 @@ void Scene::flushDestroyRequests() {
     }
 }
 
-void Scene::logic(double time, double delta){
-    for(EntityHandle handle : _roots){
+void Scene::logic(double time, double delta) {
+    for (EntityHandle handle : _roots) {
         Entity* ent = assert_get(handle);
         ent->_do_logic(time, delta);
     }
 }
 
-void Scene::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light){
-    for(EntityHandle handle : _roots){
+void Scene::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light) {
+    for (EntityHandle handle : _roots) {
         Entity* ent = assert_get(handle);
         ent->_do_draw(currentTime, view, projection, light);
     }
