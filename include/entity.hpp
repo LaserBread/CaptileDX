@@ -13,6 +13,7 @@
 /*======== HEADERS ==========================================================*/
 #include <functional>
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
 #include <queue>
@@ -161,6 +162,16 @@ class Entity {
 
     virtual void onCreate(Scene&) {};
 
+   private:
+    // Absolute TRS state is kept separately from the legacy incremental matrix
+    // operations below. The entity origin is its pivot; place mesh geometry
+    // around its center to make that origin the visual center.
+    glm::vec3 _absolutePosition{0.0f};
+    glm::quat _absoluteOrientation{1.0f, 0.0f, 0.0f, 0.0f};
+    glm::vec3 _absoluteScale{1.0f};
+
+    void _applyAbsoluteTransform();
+
    public:
     bool visible = true;
     glm::mat4 modelMatrix{1.0f};
@@ -169,6 +180,22 @@ class Entity {
     Entity() = default;
     ~Entity();
 
+    // Absolute setters rebuild modelMatrix as translate * rotate * scale,
+    // making the entity's origin the pivot for rotation and scaling.
+    virtual void setAbsolutePosition(const glm::vec3& position);
+    virtual void setAbsoluteOrientation(const glm::quat& orientation);
+    virtual void setAbsoluteScale(const glm::vec3& scale);
+
+    const glm::vec3& getAbsolutePosition() const { return _absolutePosition; }
+    const glm::quat& getAbsoluteOrientation() const { return _absoluteOrientation; }
+    const glm::vec3& getAbsoluteScale() const { return _absoluteScale; }
+
+    // Returns a matrix composed from the stored absolute position, orientation,
+    // and scale. The matrix uses the entity origin as its pivot.
+    glm::mat4 getInitialTransform() const;
+
+    // Legacy incremental operations: these continue to mutate modelMatrix
+    // directly and do not modify the stored absolute TRS values.
     virtual void setPosition(const glm::vec3& pos);
     virtual void translate(const glm::vec3& delta);
     virtual void moveAlong(const glm::vec3& direction, const float distance);

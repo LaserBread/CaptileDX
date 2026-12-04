@@ -6,8 +6,11 @@
 /*======== HEADERS ==========================================================*/
 #include "entity.hpp"
 
+#include <cassert>
 #include <functional>
 #include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
 #include <stack>
@@ -21,6 +24,32 @@
 /*======== GLOBALS ==========================================================*/
 
 /*===========================================================================*/
+
+void Entity::_applyAbsoluteTransform() {
+    modelMatrix = getInitialTransform();
+}
+
+void Entity::setAbsolutePosition(const glm::vec3& position) {
+    _absolutePosition = position;
+    _applyAbsoluteTransform();
+}
+
+void Entity::setAbsoluteOrientation(const glm::quat& orientation) {
+    _absoluteOrientation = glm::normalize(orientation);
+    _applyAbsoluteTransform();
+}
+
+void Entity::setAbsoluteScale(const glm::vec3& scale) {
+    _absoluteScale = scale;
+    _applyAbsoluteTransform();
+}
+
+glm::mat4 Entity::getInitialTransform() const {
+    const glm::mat4 translation = glm::translate(glm::mat4(1.0f), _absolutePosition);
+    const glm::mat4 rotation = glm::mat4_cast(_absoluteOrientation);
+    const glm::mat4 scaleMatrix = glm::scale(glm::mat4(1.0f), _absoluteScale);
+    return translation * rotation * scaleMatrix;
+}
 
 /// @brief Move this Entity to an absolute position.
 /// @note If this Entity has a parent, its displayed position will be
@@ -38,8 +67,8 @@ void Entity::moveAlong(const glm::vec3& direction, const float distance){
     translate(glm::normalize(direction) * distance);
 }
 
-/// @brief Move 
-/// @param delta 
+/// @brief Move
+/// @param delta
 void Entity::translate(const glm::vec3& delta) {
     modelMatrix = glm::translate(modelMatrix, delta);
 }
@@ -58,6 +87,9 @@ void Entity::scale(float s) {
 
 void Entity::resetTransform() {
     modelMatrix = glm::mat4(1.0f);
+    _absolutePosition = glm::vec3(0.0f);
+    _absoluteOrientation = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
+    _absoluteScale = glm::vec3(1.0f);
 }
 
 Entity::~Entity() {
