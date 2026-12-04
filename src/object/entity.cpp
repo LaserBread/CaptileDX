@@ -45,3 +45,25 @@ void Entity::scale(float s) {
 void Entity::resetTransform() {
     modelMatrix = glm::mat4(1.0f);
 }
+
+Entity::~Entity() {
+    assert(_children.empty());  // ENTITY SHOULD NOT HAVE ANY CHILDREN AT THIS POINT!
+
+    // DO NOT MODIFY THIS FUNCTION TO DELETE CHILDREN. THE SCENE THIS ENTITY
+    // BELONGS TO IS SUPPOSED TO DO THAT.
+}
+
+void Entity::_do_draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) {
+    draw(currentTime, view, projection, light, stk);
+    for (EntityHandle child : _children) {
+        scene.assert_get(child)->_do_draw(currentTime, view, projection, light, stk);
+    }
+}
+
+void Entity::_do_logic(double currentTime, double frameDelta) {
+    // Run the children's logic first in case the parent needs to check something about the children.
+    for (EntityHandle child : _children) {
+        scene.assert_get(child)->_do_logic(currentTime, frameDelta);
+    }
+    logic(currentTime,frameDelta);
+}

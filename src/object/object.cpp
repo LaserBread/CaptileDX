@@ -86,7 +86,7 @@ void Object::setColor(const float r, const float g, const float b) {
     color = glm::vec3(r, g, b);
 }
 
-void Object::draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
+void Object::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
     // HACK: While a downcast may be necessary, it should be handled by the
     // object specifying a shader.
     std::shared_ptr<LitShader> lShader = std::dynamic_pointer_cast<LitShader>(shader);
@@ -217,18 +217,4 @@ void Object::setupBuffers() {
     glEnableVertexAttribArray(2);
 
     glBindVertexArray(0);
-}
-
-OrbitLayer::OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader> inShader) : Entity(){
-    body = std::make_shared<Object>(objPath,inShader);
-}
-
-OrbitLayer::OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader> inShader, const std::shared_ptr<Texture> in_tex) : Entity(){
-    body = std::make_shared<Object>(objPath,inShader,in_tex);
-}
-
-void OrbitLayer::draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
-    body->draw(view, projection, light, stk * modelMatrix);
-    if(below) below->draw(view, projection, light, stk * modelMatrix );
-    if(below2) below2->draw(view, projection, light, stk * modelMatrix );
 }

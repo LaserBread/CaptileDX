@@ -77,7 +77,7 @@ class Object : public Entity {
            std::shared_ptr<Shader> inShader, const std::shared_ptr<Texture> in_tex);
     virtual ~Object();
 
-    void draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;
+    void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;
     void cleanup();
     void setColor(const glm::vec3& c);
     void setColor(const float r, const float g, const float b);

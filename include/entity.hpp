@@ -15,16 +15,123 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <memory>
+#include <queue>
 #include <stack>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "light.hpp"
 #include "entity_handle.hpp"
+#include "light.hpp"
+#include "ui.hpp"
 /*===========================================================================*/
 
-class Scene;
+class Entity;
+
+/*%%%SCENE%%%*/
+// A Scene is the most basic form of logic the engine runs in. A Scene defines
+// series of `Entity`s, UI elements, and the gameplay loop for the scene it
+// manages.
+class Scene {
+    /*%%SCENE SLOT%%*/
+    struct Slot {
+        std::unique_ptr<Entity> entity;
+        std::uint32_t generation = 1;
+    };
+    /*%%%%*/
+    /*-------- MEMBER VARIABLES ---------------------------------------------*/
+    std::vector<Slot> _slots;
+    std::vector<std::uint32_t> _freeSlots;
+    std::vector<EntityHandle> _roots;
+
+    std::queue<EntityHandle> _destroyRequests;
+    HUD* hud = nullptr;
+
+    bool shouldUnload = false;  // Set to true when the scene should unload.
+                                /*-----------------------------------------------------------------------*/
+
+    /*-------- MEMBER FUNCTION PROTOTYPES -----------------------------------*/
+   private:
+    void _destroy(EntityHandle handle);
+
+   protected:
+    virtual void _logic(double currentTime) = 0;
+
+   public:
+    ~Scene();
+    EntityHandle add(std::unique_ptr<Entity> entity,
+                     EntityHandle parent = {});
+
+    template <class T, class... Args>
+    EntityHandle create(Args&&... args) {
+        static_assert(std::is_base_of_v<Entity, T>);
+        return add(std::make_unique<T>(std::forward<Args>(args)...));
+    }
+
+    template <class T, class... Args>
+    EntityHandle createChild(EntityHandle parent, Args&&... args) {
+        static_assert(std::is_base_of_v<Entity, T>);
+        return add(std::make_unique<T>(std::forward<Args>(args)...), parent);
+    }
+
+    Entity* get(EntityHandle handle);
+    const Entity* get(EntityHandle handle) const;
+
+    Entity* assert_get(EntityHandle handle);
+    const Entity* assert_get(EntityHandle handle) const;
+
+    void requestDestroy(EntityHandle handle);
+    void flushDestroyRequests();
+
+    void runLogic(double currentTime, double frameDelta);
+    void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light);
+    /*-----------------------------------------------------------------------*/
+
+    /*%%DISABLE COPYING%%*/
+    Scene(const Scene&) = delete;
+    Scene& operator=(const Scene&) = delete;
+    /*%%%%*/
+};
+/*===========================================================================*/
+
+// A scene proxy allows a Scene to control what members its Entities can access
+class SceneProxy {
+
+    friend class Scene;
+   private:
+    Scene* _scene;
+
+   public:
+    // Attempts to retrieve an Entity from this Scene by its EntityHandle.
+    // @param handle The EntityHandle refering to the target Entity.
+    // @returns A pointer to the entity if such an entity exists, or nullptr if
+    // it can't be found.
+    Entity* get(EntityHandle handle) { return _scene->get(handle); };
+    // Attempts to retrieve an Entity from this Scene by its EntityHandle.
+    // @param handle The EntityHandle refering to the target Entity.
+    // @returns A pointer to the entity if such an entity exists, or nullptr if
+    // it can't be found.
+    const Entity* get(EntityHandle handle) const { return _scene->get(handle); };
+    // Attempts to retrieve an Entity from this Scene by its EntityHandle,
+    // asserting that such an Entity exists. Useful for debugging.
+    // @param handle The EntityHandle refering to the target Entity.
+    // @returns A pointer to the entity if such an entity exists.
+    // @throws `bad_handle` if the handle doesn't refer to an entity in this
+    // scene.
+    Entity* assert_get(EntityHandle handle) { return _scene->assert_get(handle); };
+    // Attempts to retrieve an Entity from this Scene by its EntityHandle,
+    // asserting that such an Entity exists. Useful for debugging.
+    // @param handle The EntityHandle refering to the target Entity.
+    // @returns A pointer to the entity if such an entity exists.
+    // @throws `bad_handle` if the handle doesn't refer to an entity in this
+    // scene.
+    const Entity* assert_get(EntityHandle handle) const { return _scene->assert_get(handle); };
+    // Request that an Entity belonging to this scene be destroyed. Destruction is
+    // deferred until `Scene::flushDestroyRequests()` is run. Non-existent handles
+    // and repeated requests for the same Entity will be ignored. Children will also
+    // be queued for destruction.
+    void requestDestroy(EntityHandle handle) { _scene->requestDestroy(handle); };
+};
 
 /*======= ENTITY =====================================================*/
 // The base class for all objects in game.
@@ -32,10 +139,15 @@ class Entity {
     friend class Scene;
 
     EntityHandle _handle;
+    void _do_draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f});
+    void _do_logic(double currentTime, double frameDelta);
 
    protected:
     EntityHandle _parent;
     std::vector<EntityHandle> _children;
+
+    SceneProxy scene;
+
     virtual void onCreate(Scene&) {};
 
    public:
@@ -44,7 +156,7 @@ class Entity {
 
     // Entity(const std::string& name);
     Entity() = default;
-    virtual ~Entity() = default;
+    ~Entity();
 
     virtual void setPosition(const glm::vec3& pos);
     virtual void translate(const glm::vec3& delta);
@@ -53,7 +165,8 @@ class Entity {
     virtual void scale(const float s);  // Uniform scale
     virtual void resetTransform();
 
-    virtual void draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const = 0;
+    virtual void logic(double currentTime, double frameDelta) = 0;
+    virtual void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const = 0;
 
     Entity(const Entity&) = delete;
     Entity& operator=(const Entity&) = delete;

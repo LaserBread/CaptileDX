@@ -4,19 +4,34 @@
  */
 
 /*======== HEADERS ==========================================================*/
-#include "mode.hpp"
+#include "entity.hpp"
 
 #include <iostream>
+#include <algorithm>
 
 #include "ui.hpp"
 /*===========================================================================*/
 
 /*%%%SCENE: DESTRUCTOR%%%*/
 Scene::~Scene() {
+    /*%%DESTROY ALL ENTITIES%%*/
+    for(EntityHandle ent : _roots){
+        requestDestroy(ent);
+    }
+    flushDestroyRequests();
+    /*%%%%*/
+    
+    // WHY AREN'T ALL OF THE SLOTS GONE?
+    assert(std::none_of(_slots.begin(),_slots.end(), [](Slot s){
+        return s.entity.get();
+    }));
+
+    /*%%DESTROY THE HUD%%*/
     if (hud) {
         delete hud;
         hud = nullptr;
     }
+    /*%%%%*/
 }
 /*%%%%%%*/
 
@@ -28,7 +43,8 @@ EntityHandle Scene::add(std::unique_ptr<Entity> entity,
 
     if (parent && !get(parent))
         throw bad_handle("Parent handle is not valid");
-
+    
+    entity->scene._scene = this;
     std::uint32_t index;
 
     if (!_freeSlots.empty()) {
@@ -152,8 +168,45 @@ const Entity* Scene::assert_get(EntityHandle handle) const {
 // deferred until `Scene::flushDestroyRequests()` is run. Non-existent handles
 // and repeated requests for the same Entity will be ignored.
 void Scene::requestDestroy(EntityHandle handle){
-    if(get(handle)){
-        destroyRequests.push(handle);
+    Entity* target = get(handle); 
+    if(target){
+        // Request deletion of all children first.
+        for(EntityHandle child : target->_children) 
+            requestDestroy(child);
+
+        _destroyRequests.push(handle);
     }
 }
 /*%%%%%%*/
+
+void Scene::_destroy(EntityHandle handle){
+    Entity* target = assert_get(handle);
+    /*%%DEREGISTER FROM PARENT%%*/ 
+    if(!target->_parent){
+        // Target doesn't have a parent. Find its entry in _roots
+        auto rootListing = std::find(_roots.begin(),_roots.end(), handle);
+        assert(rootListing != _roots.end());
+        
+        // Remove from the roots list.
+        _roots.erase(rootListing);
+    } else {
+        // Target has a parent. Unregister its child.
+        std::vector<EntityHandle>* parentList = &assert_get(target->_parent)->_children;
+        
+        auto childListing = std::find(parentList->begin(),parentList->end(), handle);
+        assert(childListing != parentList->end());
+        
+        // Remove from the roots list.
+        _roots.erase(childListing);
+    }
+    /*%%%%*/
+
+    /*%%DELETE ENTITY%%*/
+    _slots.at(handle.slot).entity.reset();
+    /*%%%%*/
+
+    /*%%CLEANUP SLOT%%*/
+    _slots.at(handle.slot).generation++;
+    _freeSlots.push_back(handle.slot);
+    /*%%%%*/
+}
