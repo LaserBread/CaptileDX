@@ -27,12 +27,15 @@
 /*===========================================================================*/
 
 class Entity;
+class AudioEngine;
 
 /*%%%SCENE%%%*/
 // A Scene is the most basic form of logic the engine runs in. A Scene defines
 // series of `Entity`s, UI elements, and the gameplay loop for the scene it
 // manages.
 class Scene {
+    friend class SceneProxy;
+
     /*%%SCENE SLOT%%*/
     struct Slot {
         std::unique_ptr<Entity> entity;
@@ -45,6 +48,7 @@ class Scene {
     std::vector<EntityHandle> _roots;
 
     std::queue<EntityHandle> _destroyRequests;
+    std::shared_ptr<AudioEngine> _audioEngine;
     HUD* hud = nullptr;
 
     bool shouldUnload = false;  // Set to true when the scene should unload.
@@ -58,6 +62,7 @@ class Scene {
     virtual void _logic(double currentTime) = 0;
 
    public:
+    explicit Scene(std::shared_ptr<AudioEngine> audioEngine);
     ~Scene();
     EntityHandle add(std::unique_ptr<Entity> entity,
                      EntityHandle parent = {});
@@ -112,6 +117,8 @@ class SceneProxy {
     // @returns A pointer to the entity if such an entity exists, or nullptr if
     // it can't be found.
     const Entity* get(EntityHandle handle) const { return _scene->get(handle); };
+    // Attempts to retrieve the AudioEngine owned by this Scene.
+    std::shared_ptr<AudioEngine> getAudioEngine() const { return _scene->_audioEngine; };
     // Attempts to retrieve an Entity from this Scene by its EntityHandle,
     // asserting that such an Entity exists. Useful for debugging.
     // @param handle The EntityHandle refering to the target Entity.
