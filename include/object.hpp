@@ -50,6 +50,7 @@ class Object : public Entity {
     std::vector<float> vertices;
     std::vector<float> normals;
     std::vector<float> texCoords;
+    
 
    public:
     int numVertices = 0;

@@ -160,9 +160,9 @@ class PhongShader : public LitShader {
 };
 
 struct ShaderRegistry {
-    std::unique_ptr<Shader> phongShader;
-    std::unique_ptr<Shader> flatShader;
-    std::unique_ptr<Shader> gouraudShader;
+    std::unique_ptr<PhongShader> phongShader;
+    std::unique_ptr<FlatShader> flatShader;
+    std::unique_ptr<GouraudShader> gouraudShader;
 
     void loadShaders();
 };

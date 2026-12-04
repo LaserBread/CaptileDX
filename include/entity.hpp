@@ -63,9 +63,6 @@ class Scene {
    private:
     void _destroy(EntityHandle handle);
 
-   protected:
-    virtual void _logic(double currentTime) = 0;
-
    public:
     explicit Scene(std::shared_ptr<AudioEngine> audioEngine);
     ~Scene();
@@ -93,7 +90,7 @@ class Scene {
     void requestDestroy(EntityHandle handle);
     void flushDestroyRequests();
 
-    void runLogic(double currentTime, double frameDelta);
+    void logic(double currentTime, double frameDelta);
     void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light);
     /*-----------------------------------------------------------------------*/
 
@@ -174,6 +171,7 @@ class Entity {
     SceneProxy scene;
 
     virtual void onCreate(Scene&) {};
+    virtual EntityHandle selfHandle() { return _handle; };
 
    private:
     glm::vec3 _absPos{0.0f};

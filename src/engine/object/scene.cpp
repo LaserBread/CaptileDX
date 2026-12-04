@@ -229,3 +229,17 @@ void Scene::flushDestroyRequests() {
             _destroy(handle);
     }
 }
+
+void Scene::logic(double time, double delta){
+    for(EntityHandle handle : _roots){
+        Entity* ent = assert_get(handle);
+        ent->_do_logic(time, delta);
+    }
+}
+
+void Scene::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light){
+    for(EntityHandle handle : _roots){
+        Entity* ent = assert_get(handle);
+        ent->_do_draw(currentTime, view, projection, light);
+    }
+}

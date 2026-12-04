@@ -10,6 +10,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <random>
 
 #include "ui.hpp"
 #include "animation.hpp"
@@ -24,11 +25,12 @@
 #include "inits.h"
 #include "object.hpp"
 #include "shader.hpp"
+#include "fishinator.h"
 
 /*======== GLOBALS ==========================================================*/
-std::unique_ptr<AudioEngine> audio;
+std::shared_ptr<AudioEngine> audio;
 
-Score moof;
+std::unique_ptr<Fishinator> fish;
 /*===========================================================================*/
 
 /*======== INITIALIZE OPENGL ================================================*/
@@ -44,7 +46,7 @@ void init(GLFWwindow* window) {
     shaderRegistry.loadShaders();
 
 
-    audio = std::make_unique<AudioEngine>();
+    audio = std::make_shared<AudioEngine>();
 
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
@@ -53,6 +55,10 @@ void init(GLFWwindow* window) {
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 410 core");
     loadFonts();
+
+    fish = std::make_unique<Fishinator>(audio);
+
+    setCamera(&fish->cam);
 }
 /*===========================================================================*/
 void imguiDisp(GLFWwindow* window) {
@@ -74,6 +80,7 @@ void display(GLFWwindow* window, double currentTime, Camera* cam) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     /*-----------------------------------------------------------------------*/
     
+    fish->draw(currentTime, cam->lookAt(), proj, fish->l);
 }
 /*===========================================================================*/
 
@@ -110,7 +117,9 @@ int main() {
         float currentFrame = static_cast<float>(glfwGetTime());
         delta = currentFrame - lastFrame;
         lastFrame = currentFrame;
-
+        fish->logic(currentFrame, delta);
+        fish->flushDestroyRequests();
+        display(window, currentFrame, &fish->cam);
         imguiDisp(window);
         glfwSwapBuffers(window);
         glfwPollEvents();

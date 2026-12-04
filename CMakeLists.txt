@@ -145,6 +145,7 @@ add_executable(${CAPTILE_EXECUTABLE_TARGET}
     src/engine/object/entity.cpp
     src/engine/core/ui.cpp
     src/engine/object/scene.cpp
+    src/engine/log.cpp
 )
 set_target_properties(${CAPTILE_EXECUTABLE_TARGET} PROPERTIES
     OUTPUT_NAME "captile_dx"
@@ -171,7 +172,7 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     soil2
     imgui
     miniaudio
-    "console-color"
+    console_color
 )
 
 if(TARGET glm::glm)
