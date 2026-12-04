@@ -52,12 +52,8 @@ if(CAPTILE_FETCHING_WINDOWS)
         GIT_TAG v1.91.8
         GIT_SHALLOW TRUE
     )
-    FetchContent_Declare(console_color
-        GIT_REPOSITORY https://github.com/Patrix9999/console-color.git
-        GIT_TAG a9a747c192551b452e7337eab854cd81d3567484
-    )
 
-    FetchContent_MakeAvailable(glfw glew glm soil2 imgui console_color)
+    FetchContent_MakeAvailable(glfw glew glm soil2 imgui)
 
     if(NOT TARGET GLEW::GLEW)
         if(TARGET libglew_static)
@@ -167,11 +163,6 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     imgui
     miniaudio
 )
-
-if(CAPTILE_FETCHING_WINDOWS)
-    # console-color is header-only; link its interface target to expose its include path.
-    target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE "console-color")
-endif()
 
 if(TARGET glm::glm)
     target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE glm::glm)
