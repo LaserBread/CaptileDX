@@ -24,6 +24,7 @@
 #include "imgui.h"
 #include "inits.h"
 #include "object.hpp"
+#include "eventpp/eventqueue.h"
 #include "shader.hpp"
 #include "fishinator.h"
 

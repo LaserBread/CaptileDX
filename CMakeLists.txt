@@ -12,6 +12,14 @@ FetchContent_Declare(console_color
 )
 FetchContent_MakeAvailable(console_color)
 
+include(FetchContent)
+FetchContent_Declare(
+    eventpp
+    GIT_REPOSITORY https://github.com/wqking/eventpp
+    GIT_TAG        d2db8af2a46c79f8dc75759019fba487948e9442 # v0.1.3
+)
+FetchContent_MakeAvailable(eventpp)
+
 option(CAPTILE_FETCH_WINDOWS_DEPS "Fetch Windows-targeted dependencies when building for Windows" ON)
 
 set(CAPTILE_FETCHING_WINDOWS FALSE)
@@ -173,6 +181,7 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     imgui
     miniaudio
     console-color
+    eventpp
 )
 
 if(TARGET glm::glm)
