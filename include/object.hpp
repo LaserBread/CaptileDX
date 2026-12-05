@@ -64,20 +64,26 @@ class Object : public Entity {
     GLuint vboNormal = 0;    // Points to the Normal VBO for this object
     GLuint vboTexCoord = 0;  // Points to the Texture Coordinate VBO for this object
 
-    std::shared_ptr<Shader> shader;
+    const LitShader* shader = nullptr;
 
     GLuint textureID = 0;
     std::shared_ptr<Texture> tex;
     glm::vec3 color{1.0f, 1.0f, 1.0f};
 
-    Object(const std::string& objPath, const std::shared_ptr<Shader> inShader);
+    explicit Object(const std::string& name, const std::string& objPath, const LitShader* in_shader);
+    explicit Object(const std::string& name, const std::string& objPath,
+                    const LitShader* in_shader, const std::string& tex_path);
+    explicit Object(const std::string& name, const std::string& objPath,
+                    const LitShader* in_shader, const std::shared_ptr<Texture> in_tex);
+
+    Object(const std::string& objPath, const LitShader* in_shader) : Object("unnamed Object", objPath, in_shader) {};
+    Object(const std::string& objPath,const LitShader* in_shader, const std::string& tex_path): Object("unnamed Object", objPath, in_shader, tex_path) {};
     Object(const std::string& objPath,
-           std::shared_ptr<Shader> inShader, const std::string& tex_path);
-    Object(const std::string& objPath,
-           std::shared_ptr<Shader> inShader, const std::shared_ptr<Texture> in_tex);
+           const LitShader* in_shader, const std::shared_ptr<Texture> in_tex) : Object("unnamed Object", objPath, in_shader, in_tex) {};
     virtual ~Object();
 
-    void draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;
+    void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;
+    virtual void logic(double currentTime, double frameDelta) override {};
     void cleanup();
     void setColor(const glm::vec3& c);
     void setColor(const float r, const float g, const float b);
@@ -91,20 +97,4 @@ class Object : public Entity {
     void setupBuffers();
 };
 /*===========================================================================*/
-
-class OrbitLayer : public Entity {
-   public:
-    std::shared_ptr<OrbitLayer> below;
-    std::shared_ptr<OrbitLayer> below2;
-    std::shared_ptr<Object> body;
-
-    OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader> inShader);
-    OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader> inShader, const std::shared_ptr<Texture> in_tex);
-    ~OrbitLayer() = default;
-
-    void draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& = glm::mat4{1.0f}) const override;
-
-    OrbitLayer(const OrbitLayer&) = delete;
-    OrbitLayer& operator=(const OrbitLayer&) = delete;
-};
 #endif

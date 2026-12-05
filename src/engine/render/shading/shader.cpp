@@ -72,49 +72,49 @@ Shader::~Shader() {
 
 /*======== SHADER: GET MODEL MATRIX LOCATION ================================*/
 // Returns the model matrix
-GLint Shader::mLoc() {
+GLint Shader::mLoc() const {
     return _mLoc;
 }
 /*===========================================================================*/
 
 /*======== SHADER: GET VIEW MATRIX LOCATION =================================*/
 // Returns the view matrix
-GLint Shader::vLoc() {
+GLint Shader::vLoc() const {
     return _vLoc;
 }
 /*===========================================================================*/
 
 /*======== SHADER: GET PROJECTION MATRIX LOCATION ===========================*/
 // Returns the projection matrix
-GLint Shader::pLoc() {
+GLint Shader::pLoc() const {
     return _pLoc;
 }
 /*===========================================================================*/
 
 /*======== SHADER: GET PROGRAM LOCATION =====================================*/
 // Returns the program location
-GLuint Shader::progLoc() {
+GLuint Shader::progLoc() const {
     return _vfProgLoc;
 }
 /*===========================================================================*/
 
 /*======== SHADER: SEND MODEL MATRIX ========================================*/
 // Send the model matrix to the GPU for this shader.
-void Shader::sendM(const glm::mat4& m) {
+void Shader::sendM(const glm::mat4& m) const {
     glUniformMatrix4fv(_mLoc, 1, GL_FALSE, glm::value_ptr(m));
 }
 /*===========================================================================*/
 
 /*======== SHADER: SEND VIEW MATRIX =========================================*/
 // Send the view matrix to the GPU for this shader.
-void Shader::sendV(const glm::mat4& v) {
+void Shader::sendV(const glm::mat4& v) const {
     glUniformMatrix4fv(_vLoc, 1, GL_FALSE, glm::value_ptr(v));
 }
 /*===========================================================================*/
 
 /*======== SHADER: SEND PROJECTION MATRIX ===================================*/
 // Send the projection matrix to the GPU for this shader.
-void Shader::sendP(const glm::mat4& p) {
+void Shader::sendP(const glm::mat4& p) const {
     glUniformMatrix4fv(_pLoc, 1, GL_FALSE, glm::value_ptr(p));
 }
 /*===========================================================================*/

@@ -48,9 +48,9 @@ Object::~Object() {
     }
 }
 
-Object::Object(const std::string& objPath,
-               std::shared_ptr<Shader> inShader) : Entity::Entity() {
-    shader = std::move(inShader);
+Object::Object(const std::string& name, const std::string& objPath,
+               const LitShader* inShader) : Entity::Entity(name) {
+    shader = inShader;
 
     loadOBJ(objPath);
 
@@ -58,9 +58,9 @@ Object::Object(const std::string& objPath,
     tex = nullptr;
 }
 
-Object::Object(const std::string& objPath,
-               std::shared_ptr<Shader> inShader, const std::shared_ptr<Texture> in_tex) : Entity::Entity(){
-    shader = std::move(inShader);
+Object::Object(const std::string& name, const std::string& objPath,
+               const LitShader* inShader, const std::shared_ptr<Texture> in_tex) : Entity::Entity(name){
+    shader = inShader;
 
     loadOBJ(objPath);
 
@@ -68,9 +68,9 @@ Object::Object(const std::string& objPath,
     tex = std::move(in_tex);
 }
 
-Object::Object(const std::string& objPath,
-               std::shared_ptr<Shader> inShader, const std::string& tex_path) : Entity::Entity() {
-    shader = std::move(inShader);
+Object::Object(const std::string& name, const std::string& objPath,
+               const LitShader* inShader, const std::string& tex_path) : Entity::Entity(name) {
+    shader = inShader;
 
     loadOBJ(objPath);
 
@@ -86,26 +86,22 @@ void Object::setColor(const float r, const float g, const float b) {
     color = glm::vec3(r, g, b);
 }
 
-void Object::draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
-    // HACK: While a downcast may be necessary, it should be handled by the
-    // object specifying a shader.
-    std::shared_ptr<LitShader> lShader = std::dynamic_pointer_cast<LitShader>(shader);
-
+void Object::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
     shader->use(projection, view);
 
-    shader->sendM(stk * modelMatrix);
+    shader->sendM(stk * modelMatrix * getInitialTransform());
 
     glm::mat3 n = glm::mat3(glm::transpose(glm::inverse(view * modelMatrix)));
-    lShader->sendN(n);
+    shader->sendN(n);
 
-    lShader->sendCol(color);
+    shader->sendCol(color);
 
     // I guess I now know where Kotlin's elvis operator ( ?: ) comes from.
-    lShader->sendTex((tex != nullptr)? tex->texID() : 0);
+    shader->sendTex((tex != nullptr)? tex->texID() : 0);
 
-    lShader->sendLight(light, view);
+    shader->sendLight(light, view);
 
-    lShader->sendShine(shininess);
+    shader->sendShine(shininess);
 
     glBindVertexArray(vao);
     glDrawArrays(GL_TRIANGLES, 0, numVertices);
@@ -217,18 +213,4 @@ void Object::setupBuffers() {
     glEnableVertexAttribArray(2);
 
     glBindVertexArray(0);
-}
-
-OrbitLayer::OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader> inShader) : Entity(){
-    body = std::make_shared<Object>(objPath,inShader);
-}
-
-OrbitLayer::OrbitLayer(const std::string& objPath, const std::shared_ptr<Shader> inShader, const std::shared_ptr<Texture> in_tex) : Entity(){
-    body = std::make_shared<Object>(objPath,inShader,in_tex);
-}
-
-void OrbitLayer::draw(const glm::mat4& view, const glm::mat4& projection, const PointLight& light, const glm::mat4& stk) const {
-    body->draw(view, projection, light, stk * modelMatrix);
-    if(below) below->draw(view, projection, light, stk * modelMatrix );
-    if(below2) below2->draw(view, projection, light, stk * modelMatrix );
 }

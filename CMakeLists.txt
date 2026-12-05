@@ -4,6 +4,14 @@ project(CaptileDX LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+include(FetchContent)
+
+FetchContent_Declare(console_color
+    GIT_REPOSITORY https://github.com/Patrix9999/console-color.git
+    GIT_TAG a9a747c192551b452e7337eab854cd81d3567484
+)
+FetchContent_MakeAvailable(console_color)
+
 option(CAPTILE_FETCH_WINDOWS_DEPS "Fetch Windows-targeted dependencies when building for Windows" ON)
 
 set(CAPTILE_FETCHING_WINDOWS FALSE)
@@ -12,8 +20,6 @@ if(WIN32 AND CAPTILE_FETCH_WINDOWS_DEPS)
 endif()
 
 if(CAPTILE_FETCHING_WINDOWS)
-    include(FetchContent)
-
     # Source dependencies are built by the active toolchain (e.g., MinGW64),
     # producing Windows binaries even when cross-compiling from Linux.
     set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -120,23 +126,26 @@ endif()
 
 add_executable(${CAPTILE_EXECUTABLE_TARGET}
     src/main.cpp
-    src/core/inits.cpp
-    src/object/animation.cpp
-    src/core/control.cpp
-    src/render/camera.cpp
-    src/render/shading/shader.cpp
-    src/render/shading/litshader.cpp
-    src/object/object.cpp
-    src/render/light.cpp
-    src/render/texture.cpp
-    src/render/shading/phong.cpp
-    src/render/shading/flat.cpp
-    src/render/shading/gouraud.cpp
-    src/core/audio/audioengine.cpp
-    src/core/audio/soundeffect.cpp
-    src/core/audio/soundresource.cpp
-    src/object/entity.cpp
-    src/core/ui.cpp
+    src/engine/core/inits.cpp
+    src/engine/object/animation.cpp
+    src/engine/core/control.cpp
+    src/engine/render/camera.cpp
+    src/engine/render/shading/shader.cpp
+    src/engine/render/shader_registry.cpp
+    src/engine/render/shading/litshader.cpp
+    src/engine/object/object.cpp
+    src/engine/render/light.cpp
+    src/engine/render/texture.cpp
+    src/engine/render/shading/phong.cpp
+    src/engine/render/shading/flat.cpp
+    src/engine/render/shading/gouraud.cpp
+    src/engine/core/audio/audioengine.cpp
+    src/engine/core/audio/soundeffect.cpp
+    src/engine/core/audio/soundresource.cpp
+    src/engine/object/entity.cpp
+    src/engine/core/ui.cpp
+    src/engine/object/scene.cpp
+    src/engine/log.cpp
 )
 set_target_properties(${CAPTILE_EXECUTABLE_TARGET} PROPERTIES
     OUTPUT_NAME "captile_dx"
@@ -146,6 +155,7 @@ target_include_directories(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/tinyobjloader"
     "${SOIL2_INCLUDE_DIR}"
+    "${console_color_SOURCE_DIR}"
 )
 
 if(NOT CAPTILE_FETCHING_WINDOWS)
@@ -162,6 +172,7 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     soil2
     imgui
     miniaudio
+    console-color
 )
 
 if(TARGET glm::glm)
