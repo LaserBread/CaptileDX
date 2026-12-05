@@ -117,10 +117,6 @@ target_include_directories(imgui PUBLIC
 )
 target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
 
-set_target_properties(miniaudio PROPERTIES LINKER_LANGUAGE CXX)
-target_compile_definitions(miniaudio PRIVATE MINIAUDIO_IMPLEMENTATION)
-target_include_directories(miniaudio PUBLIC "${miniaudio_SOURCE_DIR}")
-
 # Keep platform-specific target names so Linux and Windows builds stay distinct
 # within a single project while producing the same base executable name.
 if(WIN32)
@@ -161,6 +157,7 @@ target_include_directories(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     "${tinyobjloader_SOURCE_DIR}"
     "${SOIL2_COMPAT_INCLUDE_DIR}"
     "${console_color_SOURCE_DIR}"
+    "${miniaudio_SOURCE_DIR}"
 )
 
 if(NOT CAPTILE_FETCHING_WINDOWS)
@@ -176,7 +173,6 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     glfw
     soil2
     imgui
-    miniaudio
     console-color
 )
 
