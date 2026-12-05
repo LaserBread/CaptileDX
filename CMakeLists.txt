@@ -117,7 +117,6 @@ target_include_directories(imgui PUBLIC
 )
 target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
 
-add_library(miniaudio STATIC "${miniaudio_SOURCE_DIR}/miniaudio.c")
 set_target_properties(miniaudio PROPERTIES LINKER_LANGUAGE CXX)
 target_compile_definitions(miniaudio PRIVATE MINIAUDIO_IMPLEMENTATION)
 target_include_directories(miniaudio PUBLIC "${miniaudio_SOURCE_DIR}")
