@@ -10,7 +10,6 @@ compile_commands.json
 CTestTestfile.cmake
 _deps
 CMakeUserPresets.json
-thirdparty/*
 .vscode/*
 build/*
 build-win64/*

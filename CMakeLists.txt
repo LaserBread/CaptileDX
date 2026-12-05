@@ -19,6 +19,30 @@ if(WIN32 AND CAPTILE_FETCH_WINDOWS_DEPS)
     set(CAPTILE_FETCHING_WINDOWS TRUE)
 endif()
 
+# These dependencies are fetched for every build so no checked-out third-party
+# sources are needed in the source tree.
+set(SOIL2_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(soil2
+    GIT_REPOSITORY https://github.com/SpartanJ/SOIL2.git
+    GIT_TAG 18c62dfe47ef706f74f1b9791e0155d7debc245d
+)
+FetchContent_Declare(imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG v1.91.8
+    GIT_SHALLOW TRUE
+)
+FetchContent_Declare(miniaudio
+    GIT_REPOSITORY https://github.com/mackron/miniaudio.git
+    GIT_TAG 0.11.21
+    GIT_SHALLOW TRUE
+)
+FetchContent_Declare(tinyobjloader
+    GIT_REPOSITORY https://github.com/tinyobjloader/tinyobjloader.git
+    GIT_TAG v2.0.0rc13
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(soil2 imgui miniaudio tinyobjloader)
+
 if(CAPTILE_FETCHING_WINDOWS)
     # Source dependencies are built by the active toolchain (e.g., MinGW64),
     # producing Windows binaries even when cross-compiling from Linux.
@@ -31,8 +55,6 @@ if(CAPTILE_FETCHING_WINDOWS)
     set(glew-cmake_BUILD_STATIC ON CACHE BOOL "" FORCE)
     set(USE_GLU OFF CACHE BOOL "" FORCE)
     set(ONLY_LIBS ON CACHE BOOL "" FORCE)
-
-    set(SOIL2_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 
     FetchContent_Declare(glfw
         GIT_REPOSITORY https://github.com/glfw/glfw.git
@@ -49,17 +71,8 @@ if(CAPTILE_FETCHING_WINDOWS)
         GIT_TAG 1.0.1
         GIT_SHALLOW TRUE
     )
-    FetchContent_Declare(soil2
-        GIT_REPOSITORY https://github.com/SpartanJ/SOIL2.git
-        GIT_TAG 18c62dfe47ef706f74f1b9791e0155d7debc245d
-    )
-    FetchContent_Declare(imgui
-        GIT_REPOSITORY https://github.com/ocornut/imgui.git
-        GIT_TAG v1.91.8
-        GIT_SHALLOW TRUE
-    )
 
-    FetchContent_MakeAvailable(glfw glew glm soil2 imgui)
+    FetchContent_MakeAvailable(glfw glew glm)
 
     if(NOT TARGET GLEW::GLEW)
         if(TARGET libglew_static)
@@ -68,35 +81,28 @@ if(CAPTILE_FETCHING_WINDOWS)
             message(FATAL_ERROR "The fetched GLEW project did not define libglew_static")
         endif()
     endif()
-
-    # The app includes <soil2/SOIL2.h>, while upstream ships SOIL2.h in an
-    # uppercase SOIL2 directory. Create a lowercase include shim for Linux hosts
-    # doing case-sensitive MinGW cross-compilation.
-    set(SOIL2_COMPAT_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
-    file(MAKE_DIRECTORY "${SOIL2_COMPAT_INCLUDE_DIR}/soil2")
-    configure_file(
-        "${soil2_SOURCE_DIR}/src/SOIL2/SOIL2.h"
-        "${SOIL2_COMPAT_INCLUDE_DIR}/soil2/SOIL2.h"
-        COPYONLY
-    )
-
-    set(SOIL2_INCLUDE_DIR "${SOIL2_COMPAT_INCLUDE_DIR}")
-    set(IMGUI_DIR "${imgui_SOURCE_DIR}")
-
-    set(MINIAUDIO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/miniaudio")
 else()
-    # Native builds can continue using installed libraries and local thirdparty checkouts.
+    # Native builds can use system-provided windowing and OpenGL loader libraries.
     find_package(GLEW REQUIRED)
     find_package(glfw3 REQUIRED)
     find_package(glm CONFIG QUIET)
-    set(SOIL2_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty")
-    set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/imgui")
-    set(MINIAUDIO_DIR "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/miniaudio")
 endif()
+
+# The app includes <soil2/SOIL2.h>, while upstream ships SOIL2.h in an
+# uppercase SOIL2 directory. Create a lowercase include shim on case-sensitive
+# filesystems (including Linux hosts doing MinGW cross-compilation).
+set(SOIL2_COMPAT_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated/include")
+file(MAKE_DIRECTORY "${SOIL2_COMPAT_INCLUDE_DIR}/soil2")
+configure_file(
+    "${soil2_SOURCE_DIR}/src/SOIL2/SOIL2.h"
+    "${SOIL2_COMPAT_INCLUDE_DIR}/soil2/SOIL2.h"
+    COPYONLY
+)
 
 find_package(OpenGL REQUIRED)
 find_package(Threads REQUIRED)
 
+set(IMGUI_DIR "${imgui_SOURCE_DIR}")
 add_library(imgui STATIC
     "${IMGUI_DIR}/imgui.cpp"
     "${IMGUI_DIR}/imgui_draw.cpp"
@@ -110,11 +116,6 @@ target_include_directories(imgui PUBLIC
     "${IMGUI_DIR}/backends"
 )
 target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
-
-add_library(miniaudio STATIC "${MINIAUDIO_DIR}/miniaudio.c")
-set_target_properties(miniaudio PROPERTIES LINKER_LANGUAGE CXX)
-target_compile_definitions(miniaudio PRIVATE MINIAUDIO_IMPLEMENTATION)
-target_include_directories(miniaudio PUBLIC "${MINIAUDIO_DIR}")
 
 # Keep platform-specific target names so Linux and Windows builds stay distinct
 # within a single project while producing the same base executable name.
@@ -153,13 +154,14 @@ set_target_properties(${CAPTILE_EXECUTABLE_TARGET} PROPERTIES
 
 target_include_directories(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
-    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/tinyobjloader"
-    "${SOIL2_INCLUDE_DIR}"
+    "${tinyobjloader_SOURCE_DIR}"
+    "${SOIL2_COMPAT_INCLUDE_DIR}"
     "${console_color_SOURCE_DIR}"
+    "${miniaudio_SOURCE_DIR}"
 )
 
 if(NOT CAPTILE_FETCHING_WINDOWS)
-    # Keep support for existing local Linux SOIL2 installations.
+    # Keep support for existing local Linux SOIL2 installations if available.
     target_include_directories(${CAPTILE_EXECUTABLE_TARGET} PRIVATE /usr/local/include)
     target_link_directories(${CAPTILE_EXECUTABLE_TARGET} PRIVATE /usr/local/lib)
 endif()
@@ -171,7 +173,6 @@ target_link_libraries(${CAPTILE_EXECUTABLE_TARGET} PRIVATE
     glfw
     soil2
     imgui
-    miniaudio
     console-color
 )
 
