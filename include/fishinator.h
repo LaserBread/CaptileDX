@@ -31,8 +31,8 @@ class FishBall : public Object{
 class FishCube : public Object{
     float next = 0.0f;
     public:
-    FishCube(): Object("unnamed FishCube", "../models/tamosCube", shaderRegistry.phongShader.get(), "../models/tamos.png"){
-        
+    FishCube(): Object("unnamed FishCube", "../models/tamosCube.obj", shaderRegistry.phongShader.get(), "../models/tamos.png"){
+        setShininess(100);
     }
 
     void logic(double time, double delta) override{

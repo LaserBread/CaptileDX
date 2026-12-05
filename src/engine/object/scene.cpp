@@ -245,7 +245,27 @@ void Scene::flushDestroyRequests() {
     }
 }
 
+void Scene::queueCreate(std::unique_ptr<Entity> entity, EntityHandle parent) {
+    if (!entity)
+        throw std::invalid_argument("Cannot queue a null entity");
+    if (parent && !get(parent))
+        throw bad_handle("Parent handle is not valid");
+
+    _createQueue.push({std::move(entity), parent});
+}
+
+void Scene::flushCreateRequests() {
+    // Requests added by onCreate are also handled here. This runs outside the
+    // roots/children logic traversal, so additions cannot invalidate its iterators.
+    while (!_createQueue.empty()) {
+        CreateRequest request = std::move(_createQueue.front());
+        _createQueue.pop();
+        add(std::move(request.entity), request.parent);
+    }
+}
+
 void Scene::logic(double time, double delta) {
+    const auto roots = _roots;
     for (EntityHandle handle : _roots) {
         Entity* ent = assert_get(handle);
         ent->_do_logic(time, delta);
@@ -253,6 +273,7 @@ void Scene::logic(double time, double delta) {
 }
 
 void Scene::draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light) {
+    const auto roots = _roots;
     for (EntityHandle handle : _roots) {
         Entity* ent = assert_get(handle);
         ent->_do_draw(currentTime, view, projection, light);

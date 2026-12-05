@@ -113,13 +113,16 @@ int main() {
 
     init(window);
     /*-------- RUN PROGRAM --------------------------------------------------*/
+    fish->flushCreateRequests();
     while (!glfwWindowShouldClose(window)) {
         float currentFrame = static_cast<float>(glfwGetTime());
         delta = currentFrame - lastFrame;
         lastFrame = currentFrame;
         fish->logic(currentFrame, delta);
+        fish->flushCreateRequests();
         fish->flushDestroyRequests();
         display(window, currentFrame, &fish->cam);
+        frameDispatch(window,delta);
         imguiDisp(window);
         glfwSwapBuffers(window);
         glfwPollEvents();

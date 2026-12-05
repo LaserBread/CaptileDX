@@ -45,6 +45,11 @@ class Scene {
     };
     /*%%%%*/
 
+    struct CreateRequest {
+        std::unique_ptr<Entity> entity;
+        EntityHandle parent;
+    };
+
     /*-------- MEMBER VARIABLES ---------------------------------------------*/
    private:
     std::vector<Slot> _slots;
@@ -52,6 +57,7 @@ class Scene {
     std::vector<EntityHandle> _roots;
 
     std::queue<EntityHandle> _destroyRequests;
+    std::queue<CreateRequest> _createQueue;
     uint32_t _size = 0;
 
    protected:
@@ -65,25 +71,26 @@ class Scene {
    private:
     void _destroy(EntityHandle handle);
 
-    protected:
+   protected:
     explicit Scene(const std::string& name, std::shared_ptr<AudioEngine> audioEngine);
+
    public:
-    uint32_t size() {return _size; };
+    uint32_t size() { return _size; };
     explicit Scene(std::shared_ptr<AudioEngine> audioEngine);
     ~Scene();
     EntityHandle add(std::unique_ptr<Entity> entity,
                      EntityHandle parent = {});
 
     template <class T, class... Args>
-    EntityHandle create(Args&&... args) {
+    void create(Args&&... args) {
         static_assert(std::is_base_of_v<Entity, T>);
-        return add(std::make_unique<T>(std::forward<Args>(args)...));
+        queueCreate(std::make_unique<T>(std::forward<Args>(args)...));
     }
 
     template <class T, class... Args>
-    EntityHandle createChild(EntityHandle parent, Args&&... args) {
+    void createChild(EntityHandle parent, Args&&... args) {
         static_assert(std::is_base_of_v<Entity, T>);
-        return add(std::make_unique<T>(std::forward<Args>(args)...), parent);
+        queueCreate(std::make_unique<T>(std::forward<Args>(args)...), parent);
     }
 
     Entity* get(EntityHandle handle);
@@ -97,6 +104,10 @@ class Scene {
 
     void logic(double currentTime, double frameDelta);
     void draw(double currentTime, const glm::mat4& view, const glm::mat4& projection, const PointLight& light);
+
+    void queueCreate(std::unique_ptr<Entity> entity,
+                     EntityHandle parent = {});
+    void flushCreateRequests();
     /*-----------------------------------------------------------------------*/
 
     /*%%DISABLE COPYING%%*/
@@ -117,46 +128,46 @@ class SceneProxy {
    public:
     // Create a root Entity in this Scene.
     template <class T, class... Args>
-    EntityHandle create(Args&&... args) {
-        return _scene->create<T>(std::forward<Args>(args)...);
+    void create(Args&&... args) {
+        _scene->create<T>(std::forward<Args>(args)...);
     }
 
     // Create an Entity with the owning Entity as its parent.
     template <class T, class... Args>
-    EntityHandle createParent(Args&&... args) {
-        return _scene->createChild<T>(_owner, std::forward<Args>(args)...);
+    void createParent(Args&&... args) {
+        _scene->createChild<T>(_owner, std::forward<Args>(args)...);
     }
 
-    // Attempts to retrieve an Entity from this Scene by its EntityHandle.
-    // @param handle The EntityHandle refering to the target Entity.
-    // @returns A pointer to the entity if such an entity exists, or nullptr if
-    // it can't be found.
+    /// @brief Attempts to retrieve an Entity from this Scene by its EntityHandle.
+    /// @param handle The EntityHandle refering to the target Entity.
+    /// @returns A pointer to the entity if such an entity exists, or nullptr if
+    /// it can't be found.
     Entity* get(EntityHandle handle) { return _scene->get(handle); };
-    // Attempts to retrieve an Entity from this Scene by its EntityHandle.
-    // @param handle The EntityHandle refering to the target Entity.
-    // @returns A pointer to the entity if such an entity exists, or nullptr if
-    // it can't be found.
+    /// @brief Attempts to retrieve an Entity from this Scene by its EntityHandle.
+    /// @param handle The EntityHandle refering to the target Entity.
+    /// @returns A pointer to the entity if such an entity exists, or nullptr if
+    /// it can't be found.
     const Entity* get(EntityHandle handle) const { return _scene->get(handle); };
-    // Attempts to retrieve the AudioEngine owned by this Scene.
+    /// @brief Attempts to retrieve the AudioEngine owned by this Scene.
     std::shared_ptr<AudioEngine> getAudioEngine() const { return _scene->_audioEngine; };
-    // Attempts to retrieve an Entity from this Scene by its EntityHandle,
-    // asserting that such an Entity exists. Useful for debugging.
-    // @param handle The EntityHandle refering to the target Entity.
-    // @returns a pointer to the entity if such an entity exists.
-    // @throws `bad_handle` if the handle doesn't refer to an entity in this
-    // scene.
+    /// @brief Attempts to retrieve an Entity from this Scene by its EntityHandle,
+    /// asserting that such an Entity exists. Useful for debugging.
+    /// @param handle The EntityHandle refering to the target Entity.
+    /// @returns a pointer to the entity if such an entity exists.
+    /// @throws `bad_handle` if the handle doesn't refer to an entity in this
+    /// scene.
     Entity* assert_get(EntityHandle handle) { return _scene->assert_get(handle); };
-    // Attempts to retrieve an Entity from this Scene by its EntityHandle,
-    // asserting that such an Entity exists. Useful for debugging.
-    // @param handle The EntityHandle refering to the target Entity.
-    // @returns a pointer to the entity if such an entity exists.
-    // @throws `bad_handle` if the handle doesn't refer to an entity in this
-    // scene.
+    /// @brief Attempts to retrieve an Entity from this Scene by its EntityHandle,
+    /// asserting that such an Entity exists. Useful for debugging.
+    /// @param handle The EntityHandle refering to the target Entity.
+    /// @returns a pointer to the entity if such an entity exists.
+    /// @throws `bad_handle` if the handle doesn't refer to an entity in this
+    /// scene.
     const Entity* assert_get(EntityHandle handle) const { return _scene->assert_get(handle); };
-    // Request that an Entity belonging to this scene be destroyed. Destruction is
-    // deferred until `Scene::flushDestroyRequests()` is run. Non-existent handles
-    // and repeated requests for the same Entity will be ignored. Children will also
-    // be queued for destruction.
+    /// @brief Request that an Entity belonging to this scene be destroyed. Destruction is
+    /// deferred until `Scene::flushDestroyRequests()` is run. Non-existent handles
+    /// and repeated requests for the same Entity will be ignored. Children will also
+    /// be queued for destruction.
     void requestDestroy(EntityHandle handle) { _scene->requestDestroy(handle); };
 };
 
@@ -194,8 +205,8 @@ class Entity {
     bool visible = true;
     glm::mat4 modelMatrix{1.0f};
 
-    Entity(const std::string& name) : name(name){};
-    Entity(): name("Entity") {};
+    Entity(const std::string& name) : name(name) {};
+    Entity() : name("Entity") {};
     ~Entity();
 
     // Absolute setters rebuild modelMatrix as translate * rotate * scale,
