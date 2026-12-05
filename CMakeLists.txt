@@ -154,6 +154,7 @@ add_executable(${CAPTILE_EXECUTABLE_TARGET}
     src/engine/core/ui.cpp
     src/engine/object/scene.cpp
     src/engine/log.cpp
+    src/engine/core/event.cpp
 )
 set_target_properties(${CAPTILE_EXECUTABLE_TARGET} PROPERTIES
     OUTPUT_NAME "captile_dx"
