@@ -125,13 +125,13 @@ bool Object::loadOBJ(const std::string& path) {
     std::vector<tinyobj::material_t> materials;
     std::string warn, err;
 
-    bool ok = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, path.c_str());
+    bool ok = tinyobj::LoadObj(&attrib, &shapes, &materials, &warn, &err, path.c_str());
     if (!warn.empty())
         std::cout << "WARN: " << warn << "\n";
     if (!err.empty())
         std::cerr << "ERR: " << err << "\n";
     if (!ok)
-        return false;
+        throw bad_object("Could not load object");
 
     vertices.clear();
     normals.clear();
