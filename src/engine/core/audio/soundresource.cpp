@@ -8,6 +8,7 @@
 #include <iostream>
 #include <memory>
 
+#define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 /*===========================================================================*/
 
